@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import Particles from '@/components/animated/particles';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import './globals.css';
 import { I18nProvider } from '@/components/providers/i18n-provider';
@@ -47,18 +46,6 @@ export default function RootLayout({
               <SpeedInsights />
             </I18nProvider>
           </ThemeProvider>
-        </div>
-        <div className="fixed inset-0 w-full h-full -z-10">
-          <Particles
-            particleColors={['#00FF00']}
-            particleCount={200}
-            particleSpread={10}
-            speed={0.1}
-            particleBaseSize={130}
-            moveParticlesOnHover={false}
-            alphaParticles={true}
-            disableRotation={false}
-          />
         </div>
       </body>
     </html>

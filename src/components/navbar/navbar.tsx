@@ -28,22 +28,11 @@ export function Navbar() {
 
     setIsMobileMenuOpen(false);
 
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          const navbarHeight = 80;
-          const elementTop =
-            element.getBoundingClientRect().top + window.pageYOffset;
-          const offsetPosition = elementTop - navbarHeight;
-
-          window.scrollTo({
-            top: Math.max(0, offsetPosition),
-            behavior: 'smooth',
-          });
-        }
-      }, 250);
-    });
+    // The world (cosmic-world) decides how to navigate: fly the camera in 3D
+    // mode, or smooth-scroll the section in the reduced-motion fallback.
+    window.dispatchEvent(
+      new CustomEvent('nav-go', { detail: { id: sectionId } }),
+    );
   };
 
   return (
