@@ -74,7 +74,8 @@ export function CameraRig({ stations }: { stations: StationDef[] }) {
     const py = scrollState.pointer.y;
 
     // Camera trails the current point by the read distance, along the path.
-    const targetX = pos.current.x - tan.current.x * CAMERA_READ_DISTANCE + px * 1.6;
+    const targetX =
+      pos.current.x - tan.current.x * CAMERA_READ_DISTANCE + px * 1.6;
     const targetY =
       pos.current.y - tan.current.y * CAMERA_READ_DISTANCE + 0.5 + py * 1.1;
     const targetZ = pos.current.z - tan.current.z * CAMERA_READ_DISTANCE;

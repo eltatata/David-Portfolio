@@ -17,10 +17,9 @@ import { FallbackPage } from './fallback-page';
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, useGSAP);
 
-const CosmicScene = dynamic(
-  () => import('@/components/three/cosmic-scene'),
-  { ssr: false },
-);
+const CosmicScene = dynamic(() => import('@/components/three/cosmic-scene'), {
+  ssr: false,
+});
 
 export function CosmicWorld() {
   const root = useRef<HTMLDivElement>(null);

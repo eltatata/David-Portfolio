@@ -60,7 +60,11 @@ function RingStation({ color }: { color: string }) {
         return (
           <mesh key={i} position={[Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0]}>
             <boxGeometry args={[0.28, 0.18, 0.4]} />
-            <meshStandardMaterial color={HULL} metalness={0.6} roughness={0.5} />
+            <meshStandardMaterial
+              color={HULL}
+              metalness={0.6}
+              roughness={0.5}
+            />
           </mesh>
         );
       })}
@@ -90,7 +94,11 @@ function Satellite({ color }: { color: string }) {
         <group key={s} position={[s * 1.15, 0, 0]}>
           <mesh>
             <boxGeometry args={[1.4, 0.04, 0.8]} />
-            <meshStandardMaterial color={PANEL} metalness={0.3} roughness={0.6} />
+            <meshStandardMaterial
+              color={PANEL}
+              metalness={0.3}
+              roughness={0.6}
+            />
           </mesh>
           <mesh>
             <boxGeometry args={[1.42, 0.05, 0.06]} />

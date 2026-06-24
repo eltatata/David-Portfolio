@@ -1,12 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  ContactPanel,
-  HeroPanel,
-  JobPanel,
-  ProjectPanel,
-} from './panels';
+import { ContactPanel, HeroPanel, JobPanel, ProjectPanel } from './panels';
 import type { PortfolioContent } from './use-portfolio-content';
 
 /**
@@ -21,7 +16,10 @@ export function FallbackPage({ content }: { content: PortfolioContent }) {
         <HeroPanel content={content} />
       </section>
 
-      <section id="experience" className="flex w-full flex-col items-center gap-8">
+      <section
+        id="experience"
+        className="flex w-full flex-col items-center gap-8"
+      >
         {content.jobs.map((job, i) => (
           <JobPanel
             key={i}
@@ -33,7 +31,10 @@ export function FallbackPage({ content }: { content: PortfolioContent }) {
         ))}
       </section>
 
-      <section id="projects" className="flex w-full flex-col items-center gap-8">
+      <section
+        id="projects"
+        className="flex w-full flex-col items-center gap-8"
+      >
         {content.projects.map((project, i) => (
           <ProjectPanel
             key={i}
