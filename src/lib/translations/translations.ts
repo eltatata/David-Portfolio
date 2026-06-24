@@ -7,7 +7,7 @@ export const translations = {
       contact: 'Contact',
     },
     about: {
-      greeting: "Hi, I'm David 👋",
+      greeting: "Hi, I'm David",
       title: 'Full Stack Software Engineer | AI Engineer',
       description:
         'Full Stack Software Engineer with 3+ years of experience creating scalable, user-focused solutions across enterprise environments. Skilled in TypeScript, JavaScript, Node.js, React, and Python, with proven experience deploying cloud-native solutions on Azure and AWS, and integrating Generative AI into production systems.',
