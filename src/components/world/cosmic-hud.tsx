@@ -17,9 +17,8 @@ import type { PortfolioContent } from './use-portfolio-content';
 /* Shared HUD chrome                                                   */
 /* ------------------------------------------------------------------ */
 
-function CornerBrackets({ accent }: { accent: string }) {
-  const base =
-    'pointer-events-none absolute h-5 w-5 border-[var(--accent)]/70';
+function CornerBrackets() {
+  const base = 'pointer-events-none absolute h-5 w-5 border-[var(--accent)]/70';
   return (
     <>
       <span className={`${base} left-0 top-0 border-l-2 border-t-2`} />
@@ -91,7 +90,11 @@ function HudHero({ content }: { content: PortfolioContent }) {
       </p>
 
       <div className="flex items-center gap-3">
-        <Button asChild className="h-11 rounded-xl px-5 text-sm font-medium">
+        <Button
+          asChild
+          className="h-11 rounded-xl px-5 text-sm font-medium transition-opacity hover:opacity-90"
+          style={{ backgroundColor: 'var(--accent)', color: '#1a1205' }}
+        >
           <Link className="flex items-center" href={about.cvHref} download>
             <Download className="mr-2 h-4 w-4" />
             {about.downloadCV}
@@ -111,7 +114,11 @@ function HudHero({ content }: { content: PortfolioContent }) {
         </p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xl text-muted-foreground/70 [&_svg]:transition-colors hover:[&_svg]:text-foreground">
           {logos.map((logo, i) => (
-            <span key={i} title={logo.title} className="hover:text-[var(--accent)]">
+            <span
+              key={i}
+              title={logo.title}
+              className="hover:text-[var(--accent)]"
+            >
               {logo.node}
             </span>
           ))}
@@ -146,7 +153,9 @@ function HudJob({
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold text-foreground">{job.title}</span>
+        <span className="text-sm font-semibold text-foreground">
+          {job.title}
+        </span>
         <span className="text-xs text-muted-foreground">•</span>
         <Badge variant="secondary" className="rounded-lg text-xs font-medium">
           {job.period}
@@ -170,7 +179,6 @@ function HudProject({ project }: { project: Project }) {
     <div className="space-y-3">
       <div className="overflow-hidden rounded-xl border border-[var(--accent)]/20">
         <div className="aspect-video bg-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={project.image || '/placeholder.svg'}
             alt={project.title}
@@ -179,7 +187,9 @@ function HudProject({ project }: { project: Project }) {
         </div>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold tracking-tight">{project.title}</h3>
+        <h3 className="text-lg font-semibold tracking-tight">
+          {project.title}
+        </h3>
         <div className="flex items-center gap-1.5">
           {project.link && (
             <HudLink href={project.link} label="Live application">
@@ -296,6 +306,9 @@ export function CosmicHud({ content, stations }: CosmicHudProps) {
   const station = stations[active];
   if (!station) return null;
   const accent = station.accent;
+  // Keep the readout clear of its body: the object sits on the right when the
+  // station's x ≥ 0, so the card goes left — and vice versa.
+  const cardOnRight = station.x < 0;
 
   let body: React.ReactNode = null;
   if (station.kind === 'about') body = <HudHero content={content} />;
@@ -313,13 +326,19 @@ export function CosmicHud({ content, stations }: CosmicHudProps) {
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-20 flex items-center px-4 sm:px-8"
+      className={`pointer-events-none fixed inset-0 z-20 flex items-center px-4 sm:px-10 ${
+        cardOnRight ? 'justify-end' : 'justify-start'
+      }`}
       style={{ '--accent': accent } as React.CSSProperties}
     >
-      <div className="relative w-full max-w-[440px]">
+      <motion.div
+        layout="position"
+        transition={{ layout: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } }}
+        className="relative w-full max-w-[92vw] sm:max-w-[520px] lg:max-w-[560px]"
+      >
         {/* outer frame */}
         <div className="pointer-events-auto relative overflow-hidden rounded-2xl border border-[var(--accent)]/30 bg-card/70 p-6 shadow-[0_0_60px_-15px_var(--accent)] backdrop-blur-xl">
-          <CornerBrackets accent={accent} />
+          <CornerBrackets />
 
           {/* scanline overlay */}
           <div
@@ -347,12 +366,17 @@ export function CosmicHud({ content, stations }: CosmicHudProps) {
           </div>
 
           {/* target line */}
-          <div className="relative mb-4 flex items-baseline gap-2 border-b border-[var(--accent)]/15 pb-3">
-            <span className="font-mono text-[10px] text-muted-foreground/60">
-              {'>'} TARGET
-            </span>
-            <span className="truncate text-sm font-semibold text-foreground">
-              {targetName(station, content)}
+          <div className="relative mb-4 flex items-baseline justify-between gap-2 border-b border-[var(--accent)]/15 pb-3">
+            <div className="flex min-w-0 items-baseline gap-2">
+              <span className="font-mono text-[10px] text-muted-foreground/60">
+                {'>'} TARGET
+              </span>
+              <span className="truncate text-sm font-semibold text-foreground">
+                {targetName(station, content)}
+              </span>
+            </div>
+            <span className="shrink-0 font-mono text-[10px] tracking-[0.2em] text-[var(--accent)]">
+              {station.bodyName}
             </span>
           </div>
 
@@ -399,7 +423,7 @@ export function CosmicHud({ content, stations }: CosmicHudProps) {
             />
           ))}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
