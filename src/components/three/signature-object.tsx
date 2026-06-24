@@ -1,45 +1,118 @@
 'use client';
 
 import React from 'react';
-import { CrystalCore } from './crystal-core';
-import { SkillShards } from './skill-shards';
+import { Sun } from './sun';
+import { Spaceship } from './spaceship';
 import { Asteroid } from './asteroid';
-import { LowPolyIsland } from './low-poly-island';
 import { OrbitalStructure } from './orbital-structure';
-import { Planet } from './planet';
+import { Planet, type RingConfig } from './planet';
 import { BlackHole } from './black-hole';
-import type { StationDef } from './stations';
+import type { CelestialBody, StationDef } from './stations';
 
 /**
- * Renders the distinctive object for a station, offset to the side of the
- * flight path so the camera glides *past* it (never straight through). Every
- * `signature` maps to its own piece of scenery so no two stations look alike.
+ * Renders the celestial body for a station, offset to the side of the flight
+ * path so the camera glides *past* it (never straight through). Each body is
+ * tuned to read as itself — size, color, atmosphere, rings and moons — while
+ * staying within the scene's faceted low-poly language.
  */
-export function SignatureObject({ station }: { station: StationDef }) {
-  const { x, y, z, signature, accent, dataIndex } = station;
 
-  // Push the object off the path: further out horizontally + a little up, so
-  // the camera glides past it rather than clipping through it.
-  const ox = x + (x >= 0 ? 4.4 : -4.4);
-  const oy = y + 1.5;
+interface PlanetSpec {
+  scale: number;
+  color: string;
+  glow: string;
+  spin: number;
+  ring?: RingConfig;
+  moon?: boolean;
+}
+
+/** Per-planet look. Real-world-ish tints + relative sizes for recognizability. */
+const PLANET_SPEC: Partial<Record<CelestialBody, PlanetSpec>> = {
+  mercury: { scale: 1.25, color: '#8c8279', glow: '#b9a89a', spin: 0.18 },
+  venus: { scale: 1.7, color: '#d8b66a', glow: '#f2d594', spin: 0.05 },
+  earth: {
+    scale: 1.8,
+    color: '#2f6fc0',
+    glow: '#6fb7ff',
+    spin: 0.2,
+    moon: true,
+  },
+  mars: { scale: 1.45, color: '#b5432a', glow: '#e2683c', spin: 0.18 },
+  jupiter: { scale: 2.7, color: '#c39a63', glow: '#e6bd84', spin: 0.26 },
+  saturn: {
+    scale: 2.1,
+    color: '#d9c074',
+    glow: '#efe0a0',
+    spin: 0.24,
+    ring: {
+      inner: 1.5,
+      outer: 2.7,
+      color: '#e8d49a',
+      opacity: 0.6,
+      rotation: [Math.PI / 2.3, 0.25, 0],
+    },
+  },
+  uranus: {
+    scale: 1.85,
+    color: '#7fcbd0',
+    glow: '#aef0ee',
+    spin: 0.16,
+    ring: {
+      inner: 1.4,
+      outer: 1.95,
+      color: '#bfeef0',
+      opacity: 0.35,
+      rotation: [0.2, 0, Math.PI / 2.2],
+    },
+  },
+  neptune: { scale: 1.85, color: '#2f50c0', glow: '#6a86ff', spin: 0.17 },
+  pluto: { scale: 1.05, color: '#bca78d', glow: '#e0d3bf', spin: 0.12 },
+};
+
+/** Approximate radius per non-planet body, used to push it off the flight path. */
+const BODY_RADIUS: Partial<Record<CelestialBody, number>> = {
+  sun: 3.4,
+  satellite: 1.6,
+  asteroid: 1.6,
+  ship: 1.2,
+  'black-hole': 1.8,
+};
+
+export function SignatureObject({ station }: { station: StationDef }) {
+  const { x, y, z, body, accent, dataIndex } = station;
+  const spec = PLANET_SPEC[body];
+
+  // Push the body off the path proportionally to its size, so the camera glides
+  // past it rather than clipping through it.
+  const radius = spec ? spec.scale : (BODY_RADIUS[body] ?? 1.4);
+  const push = 3 + radius;
+  const ox = x + (x >= 0 ? push : -push);
+  const oy = y + 1.2;
   const pos: [number, number, number] = [ox, oy, z];
   const seed = 10 + dataIndex * 7;
 
-  switch (signature) {
-    case 'crystal':
-      return (
-        <>
-          <CrystalCore position={pos} color={accent} />
-          <SkillShards position={pos} count={8} />
-        </>
-      );
+  if (spec) {
+    return (
+      <Planet
+        position={pos}
+        scale={spec.scale}
+        seed={seed}
+        color={spec.color}
+        glowColor={spec.glow}
+        spin={spec.spin}
+        ringConfig={spec.ring}
+        moon={spec.moon}
+      />
+    );
+  }
 
-    case 'ring-station':
+  switch (body) {
+    case 'sun':
+      return <Sun position={pos} scale={3.4} />;
+
     case 'satellite':
-    case 'monolith':
       return (
         <OrbitalStructure
-          kind={signature}
+          kind="satellite"
           position={pos}
           scale={1.4}
           seed={seed}
@@ -47,53 +120,33 @@ export function SignatureObject({ station }: { station: StationDef }) {
         />
       );
 
-    case 'ringed-planet':
-      return (
-        <Planet
-          position={pos}
-          scale={1.9}
-          seed={seed}
-          color="#1f7a5a"
-          glowColor={accent}
-          ring
-        />
-      );
-
-    case 'planet':
-      return (
-        <Planet
-          position={pos}
-          scale={2}
-          seed={seed}
-          color="#2a3f4a"
-          glowColor={accent}
-        />
-      );
-
-    case 'asteroid-cluster':
+    case 'asteroid':
       return (
         <>
-          <Asteroid position={pos} scale={1.3} seed={seed} glowColor={accent} />
+          <Asteroid position={pos} scale={1.4} seed={seed} glowColor={accent} />
           <Asteroid
-            position={[ox + 2.2, oy - 1.4, z + 1]}
-            scale={0.6}
+            position={[ox + 2.4, oy - 1.5, z + 1.2]}
+            scale={0.7}
             seed={seed + 3}
             glowColor={accent}
           />
           <Asteroid
-            position={[ox - 1.8, oy + 1.6, z - 1.5]}
-            scale={0.4}
+            position={[ox - 2, oy + 1.6, z - 1.4]}
+            scale={0.5}
             seed={seed + 5}
             glowColor={accent}
           />
-          <LowPolyIsland
-            position={[ox, oy - 3, z]}
-            scale={1}
-            seed={seed}
-            topColor="#23b07c"
+          <Asteroid
+            position={[ox + 0.6, oy + 2, z - 0.6]}
+            scale={0.35}
+            seed={seed + 8}
+            glowColor={accent}
           />
         </>
       );
+
+    case 'ship':
+      return <Spaceship position={pos} scale={1.2} color={accent} />;
 
     case 'black-hole':
       return <BlackHole position={pos} scale={1.6} color={accent} />;
