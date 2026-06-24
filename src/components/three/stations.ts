@@ -1,28 +1,40 @@
 /**
  * Station layout for the integrated world. Every piece of portfolio content
- * (intro, each job, each project, contact) becomes a "station" — a distinctive
- * space object the camera flies past as you scroll. The content itself is no
- * longer welded to the object: it is surfaced by the screen-space holographic
- * HUD that "scans" whatever station the camera is currently dwelling on.
+ * (intro, each job, each project, contact) becomes a "station" — and each one
+ * is now a recognizable body of the solar system that the camera flies past as
+ * you scroll:
  *
- * Stations are scattered widely across X / Y / Z (big alternating swings,
- * variable depth gaps) instead of sitting in a single straight line, so the
- * flight feels like a real journey through dispersed islands.
+ *   • About me  → the Sun (the origin everything orbits)
+ *   • Jobs + projects → the planets in order, Mercury … Neptune
+ *   • Anything past Neptune (there are more stations than planets) → a man-made
+ *     object instead: a satellite, an asteroid cluster, or a spaceship
+ *   • Contact   → a black hole (the final destination)
+ *
+ * The content itself is not welded to the object: it is surfaced by the
+ * screen-space holographic HUD that "scans" whatever body the camera is
+ * currently dwelling on. Bodies are scattered widely across X / Y / Z so the
+ * flight feels like a real journey through the system.
  */
 
 import { rng } from './geometry-utils';
 
 export type StationKind = 'about' | 'job' | 'project' | 'contact';
 
-/** Distinctive object that represents a station in the world. */
-export type SignatureKind =
-  | 'crystal'
-  | 'ring-station'
+/** A celestial body (or man-made object) that represents a station. */
+export type CelestialBody =
+  | 'sun'
+  | 'mercury'
+  | 'venus'
+  | 'earth'
+  | 'mars'
+  | 'jupiter'
+  | 'saturn'
+  | 'uranus'
+  | 'neptune'
+  | 'pluto'
   | 'satellite'
-  | 'monolith'
-  | 'ringed-planet'
-  | 'asteroid-cluster'
-  | 'planet'
+  | 'asteroid'
+  | 'ship'
   | 'black-hole';
 
 export interface StationDef {
@@ -30,8 +42,10 @@ export interface StationDef {
   kind: StationKind;
   /** index within its own group (job 0..n, project 0..n) */
   dataIndex: number;
-  /** distinctive object rendered for this station */
-  signature: SignatureKind;
+  /** celestial body rendered for this station */
+  body: CelestialBody;
+  /** human-readable designation surfaced by the HUD, e.g. "MERCURY" */
+  bodyName: string;
   /** accent color tying the object + HUD together */
   accent: string;
   x: number;
@@ -44,32 +58,57 @@ export interface StationDef {
 const READ_DIST = 9; // how far in front of a station the camera rests
 export const CAMERA_READ_DISTANCE = READ_DIST;
 
-/** Signature objects assigned per group, cycled so variety holds for any count. */
-const JOB_SIGNATURES: SignatureKind[] = ['ring-station', 'satellite', 'monolith'];
-const PROJECT_SIGNATURES: SignatureKind[] = [
-  'ringed-planet',
-  'asteroid-cluster',
-  'planet',
+/** The planets (plus Pluto), assigned in flight order to jobs then projects. */
+const PLANETS: CelestialBody[] = [
+  'mercury',
+  'venus',
+  'earth',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+  'pluto',
 ];
 
-/** Accent palette — green cosmos with a couple of cooler cyans/teals. */
-const ACCENTS: Record<SignatureKind, string> = {
-  crystal: '#2bff88',
-  'ring-station': '#16a06a',
+/** Used once the planets run out, cycled so any extra station still varies. */
+const FILLERS: CelestialBody[] = ['satellite', 'asteroid', 'ship'];
+
+/** Accent palette — each body keeps a representative real-world tint. */
+const ACCENTS: Record<CelestialBody, string> = {
+  sun: '#ffb13c',
+  mercury: '#b9a89a',
+  venus: '#e8cf94',
+  earth: '#5aa9ff',
+  mars: '#e2683c',
+  jupiter: '#e6bd84',
+  saturn: '#efe0a0',
+  uranus: '#9fe5e0',
+  neptune: '#6a86ff',
+  pluto: '#cdbfa8',
   satellite: '#7cf6ff',
-  monolith: '#23b07c',
-  'ringed-planet': '#48d1a0',
-  'asteroid-cluster': '#2bff88',
-  planet: '#5fd0ff',
+  asteroid: '#c9b486',
+  ship: '#7cffc4',
   'black-hole': '#9b7bff',
 };
 
-function signatureFor(kind: StationKind, dataIndex: number): SignatureKind {
-  if (kind === 'about') return 'crystal';
-  if (kind === 'contact') return 'black-hole';
-  if (kind === 'job') return JOB_SIGNATURES[dataIndex % JOB_SIGNATURES.length];
-  return PROJECT_SIGNATURES[dataIndex % PROJECT_SIGNATURES.length];
-}
+/** Display designations surfaced by the targeting HUD. */
+const BODY_NAMES: Record<CelestialBody, string> = {
+  sun: 'SUN',
+  mercury: 'MERCURY',
+  venus: 'VENUS',
+  earth: 'EARTH',
+  mars: 'MARS',
+  jupiter: 'JUPITER',
+  saturn: 'SATURN',
+  uranus: 'URANUS',
+  neptune: 'NEPTUNE',
+  pluto: 'PLUTO',
+  satellite: 'SATELLITE',
+  asteroid: 'ASTEROID FIELD',
+  ship: 'EXPLORER SHIP',
+  'black-hole': 'BLACK HOLE',
+};
 
 /** Builds the ordered, widely-dispersed list of stations. */
 export function buildStations(
@@ -80,7 +119,11 @@ export function buildStations(
     { id: 'about-me', kind: 'about', dataIndex: 0 },
   ];
   for (let i = 0; i < jobCount; i++) {
-    seq.push({ id: i === 0 ? 'experience' : `job-${i}`, kind: 'job', dataIndex: i });
+    seq.push({
+      id: i === 0 ? 'experience' : `job-${i}`,
+      kind: 'job',
+      dataIndex: i,
+    });
   }
   for (let i = 0; i < projectCount; i++) {
     seq.push({
@@ -94,26 +137,38 @@ export function buildStations(
   const n = seq.length;
   const random = rng(7);
   let z = 0;
+  // Walks the planets in order across every job/project between Sun and contact.
+  let planetCursor = 0;
 
   return seq.map((s, i) => {
-    // Variable depth gap so stations are not equidistant (first one stays at 0).
+    // Variable depth gap so bodies are not equidistant (first one stays at 0).
     if (i > 0) {
-      const gap = 20 + random() * 12; // 20..32 world units
+      const gap = 24 + random() * 12; // 24..36 world units
       z -= gap;
     }
 
     // Wide, alternating horizontal swing — left / right zig-zag with jitter.
     const side = i % 2 === 0 ? 1 : -1;
     const x = i === 0 ? 0 : side * (6.5 + random() * 5.5); // ±6.5..±12
-    // Notable vertical swing so some islands sit high, others low.
+    // Notable vertical swing so some bodies sit high, others low.
     const y = i === 0 ? 0.4 : (random() - 0.5) * 9; // ~ -4.5..4.5
 
-    const signature = signatureFor(s.kind, s.dataIndex);
+    let body: CelestialBody;
+    if (s.kind === 'about') {
+      body = 'sun';
+    } else if (s.kind === 'contact') {
+      body = 'black-hole';
+    } else if (planetCursor < PLANETS.length) {
+      body = PLANETS[planetCursor++];
+    } else {
+      body = FILLERS[(planetCursor++ - PLANETS.length) % FILLERS.length];
+    }
 
     return {
       ...s,
-      signature,
-      accent: ACCENTS[signature],
+      body,
+      bodyName: BODY_NAMES[body],
+      accent: ACCENTS[body],
       x,
       y,
       z,
