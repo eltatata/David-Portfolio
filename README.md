@@ -1,42 +1,53 @@
-<img width="1920" height="992" alt="Screenshot 2026-04-08 at 5 47 51 PM" src="https://github.com/user-attachments/assets/24bac408-30de-41dd-b939-c713bc9f7066" />
+![David Tabares Seguro — portfolio](public/images/preview.png)
 
-# David Tabares – Portfolio
+# David Tabares Seguro — Portfolio
 
-Modern portfolio built with Next.js 16 + React 19 (Bun). Ask “David AI” about my experience, enjoy smooth interactive animations, and switch between English/Spanish.
+Single-page portfolio built with Next.js 16 + React 19 on Bun. Monumental variable type, GSAP scroll choreography, and **David AI** — a RAG chatbot trained on my own résumé that answers questions about my experience in the visitor's language.
 
 ## Features
 
-- AI chat (RAG): LangChain + LangGraph + MongoDB Atlas Vector Search + OpenAI, streaming replies in the UI.
-- Interactive UI: GPU particle background (OGL), motion transitions, custom animated components.
-- EN/ES i18n: i18next with browser detection and a language switcher.
-- Dark/Light theme and Vercel Analytics.
+- **David AI (RAG)** — LangChain v1 / LangGraph agent (`gpt-4o`) over MongoDB Atlas Vector Search with OpenAI embeddings, streamed into the UI with the AI SDK.
+- **Motion system** — GSAP + ScrollTrigger with Lenis smooth scroll: pinned horizontal projects track, scroll-driven reveals, magnetic hovers. Every animation is gated on `prefers-reduced-motion`.
+- **EN/ES i18n** — i18next with browser detection, a language switcher, and `localStorage` persistence. All copy ships in both languages.
+- **Dark / light theme** — `next-themes` over a narrow OKLCH token set, fully resolved in both modes.
+- Vercel Analytics + Speed Insights.
 
-## Quick start (Bun)
+## Stack
 
-1) Install
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · GSAP + Lenis · LangChain v1 / LangGraph · AI SDK v6 · MongoDB Atlas Vector Search · i18next · Bun
+
+## Quick start
+
+> Always use **bun** — never npm/yarn/pnpm.
+
+1. Install
 
 ```bash
 bun install
 ```
 
-2) Env vars (`.env.local`)
+2. Env vars — copy `.env.template` → `.env.local`
 
 ```bash
 OPENAI_API_KEY=your_openai_api_key
 MONGODB_ATLAS_URI=your_mongodb_connection_string
-DATABASE_NAME=your_db_name
-COLLECTION_NAME=your_collection_name
+DATABASE_NAME=portfolio-rag
+COLLECTION_NAME=data
 ```
 
-3) (Optional) Ingest resume PDF for RAG
+The Atlas collection needs a vector search index named `vector_index` (`textKey: 'text'`, `embeddingKey: 'embedding'`). Without it the chat route throws at query time, not at boot.
 
-Place your PDF at `src/docs/david-resume.pdf` and run:
+3. Ingest the résumé for RAG
+
+Place the PDF at `src/docs/david-resume.pdf` and run:
 
 ```bash
-bun run src/scripts/ingest-data.ts
+bun run ingest
 ```
 
-4) Dev server
+> This **wipes the collection** before re-embedding. The PDF is split semantically — one document per résumé header, and the experience section split again per company — never by character count.
+
+4. Dev server
 
 ```bash
 bun dev
@@ -44,12 +55,38 @@ bun dev
 
 Open http://localhost:3000.
 
-## Code pointers
+## Scripts
 
-- Chat API: `src/app/api/chat/route.ts`
-- Vector store: `src/database/db-connection.ts`
-- Ingest script: `src/scripts/ingest-data.ts`
-- i18n config: `src/lib/translations/i18n.ts`
+| Command | What it does |
+| --- | --- |
+| `bun dev` | Dev server at `localhost:3000` (Turbopack) |
+| `bun build` | Production build |
+| `bun lint` | ESLint flat config — Prettier runs as a rule, so formatting errors fail lint |
+| `bun run ingest` | Re-embed the résumé PDF into Atlas (wipes the collection first) |
+
+## Structure
+
+```
+src/
+  app/                 layout, page, globals.css, api/chat/route.ts
+  components/
+    sections/          hero, experience, projects, david-ai, contact, footer
+    navbar/            navbar, theme toggler, language switcher
+    craft/             Reveal, SplitText, Magnetic, Marquee, SectionHeader
+    providers/         theme, i18n, smooth scroll
+  database/            shared Mongo client + vector store
+  lib/                 info (content data), translations, motion/gsap
+  scripts/             ingest-data.ts
+```
+
+Key files: chat API `src/app/api/chat/route.ts` · vector store `src/database/db-connection.ts` · ingest `src/scripts/ingest-data.ts` · design system `src/app/globals.css` · i18n `src/lib/translations/`.
+
+`PRODUCT.md` and `DESIGN.md` at the repo root govern any UI work — read both before changing anything visual.
+
+## Notes
+
+- Chat history lives in an in-memory `MemorySaver` keyed per thread — it resets on server restart and is not shared across instances. That's intentional; there is no chat persistence.
+- The agent's persona and prompt-injection guard live in the `SYSTEM_PROMPT` constant in the chat route; behaviour changes belong there, not in the UI.
 
 ## Deploy
 
