@@ -1,89 +1,169 @@
 'use client';
 
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
-import { FadeInSection } from './fade-in-section';
+import { gsap, ScrollTrigger, EASE } from '@/lib/motion/gsap';
+import { SectionHeader } from '@/components/craft/section-header';
 import { getExperiences } from '@/lib/info/experience-info';
+import { cn } from '@/lib/utils';
 
 export function Experience() {
   const { t } = useTranslation();
   const experiences = getExperiences(t);
+  const root = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 1024px)', () => {
+        const items = gsap.utils.toArray<HTMLElement>('[data-exp-detail]');
+        const triggers = items.map((item, i) =>
+          ScrollTrigger.create({
+            trigger: item,
+            start: 'top 55%',
+            end: 'bottom 55%',
+            onToggle: (self) => self.isActive && setActive(i),
+          }),
+        );
+        return () => triggers.forEach((trigger) => trigger.kill());
+      });
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const items = gsap.utils.toArray<HTMLElement>('[data-exp-detail]');
+        items.forEach((item) => {
+          gsap.from(item.querySelectorAll('[data-exp-line]'), {
+            opacity: 0,
+            y: 22,
+            duration: 0.75,
+            ease: EASE.out,
+            stagger: 0.05,
+            scrollTrigger: { trigger: item, start: 'top 82%', once: true },
+          });
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
 
   return (
-    <section id="experience" className="py-24 px-6">
-      <FadeInSection className="max-w-4xl mx-auto">
-        <div className="text-center mb-16">
-<h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-            {t('experience.title')}
-          </h2>
-        </div>
+    <section
+      ref={root}
+      id="experience"
+      className="gutter py-16 sm:py-24 lg:py-32"
+    >
+      <SectionHeader
+        title={t('experience.title')}
+        legend={t('experience.label')}
+      />
 
-        <div className="relative">
-          {/* Timeline line */}
-          <div className="absolute left-[30px] top-0 bottom-0 w-[3px] rounded-full bg-gradient-to-b from-primary/50 via-primary/20 to-transparent" />
+      <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <aside className="hidden lg:col-span-5 lg:block">
+          <ol className="sticky top-28 space-y-1">
+            {experiences.map((item, i) => {
+              const isActive = i === active;
+              return (
+                <li key={item.company}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById(`experience-${i}`)
+                        ?.scrollIntoView({
+                          behavior: 'smooth',
+                          block: 'center',
+                        })
+                    }
+                    aria-current={isActive ? 'true' : undefined}
+                    className="group block w-full cursor-pointer border-t border-hairline py-4 text-left"
+                  >
+                    <span className="type-label mb-2 flex items-center justify-between text-muted-foreground">
+                      <span>
+                        {t('experience.counter')}{' '}
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span>{item.period}</span>
+                    </span>
+                    <span
+                      className={cn(
+                        'type-display type-display-sm block text-balance transition-[color,font-variation-settings] duration-500',
+                        isActive
+                          ? 'text-primary [--wdth:106]'
+                          : 'text-muted-foreground [--wdth:92] group-hover:text-foreground',
+                      )}
+                    >
+                      {item.company}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
 
-          {experiences.map((item, index) => (
-            <FadeInSection
-              key={index}
-              delay={index * 0.1}
-              className="relative flex items-start mb-10 last:mb-0"
+        <div className="lg:col-span-7">
+          {experiences.map((item, i) => (
+            <article
+              key={item.company}
+              id={`experience-${i}`}
+              data-exp-detail
+              className="border-t border-hairline py-10 first:border-t-0 first:pt-0 last:pb-0 lg:py-14 lg:last:pb-0"
             >
-              <motion.div
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{
-                  delay: index * 0.1 + 0.2,
-                  type: 'spring',
-                  stiffness: 300,
-                }}
-                className="absolute left-[24px] w-[15px] h-[15px] bg-primary rounded-full border-[3px] border-background shadow-sm shadow-primary/30 z-10"
-              />
-              <div className="w-full ml-16 backdrop-blur-xl bg-card/60 border border-border/60 rounded-2xl p-6 hover:bg-card/80 transition-colors duration-300">
-                <h3 className="text-xl font-bold tracking-tight">
+              <header data-exp-line className="mb-6">
+                <div className="type-label mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">
+                  <span>{String(i + 1).padStart(2, '0')}</span>
+                  <time>{item.period}</time>
+                  {item.period.toLowerCase().includes('present') ||
+                  item.period.toLowerCase().includes('presente') ? (
+                    <span className="bg-primary px-2 py-1 text-primary-foreground">
+                      {t('experience.current')}
+                    </span>
+                  ) : null}
+                </div>
+
+                <h3 className="type-display type-display-md mb-2 lg:hidden">
                   {item.company}
                 </h3>
-                <div className="flex flex-wrap items-center gap-2 mt-1 mb-3">
-                  <span className="text-sm font-semibold text-foreground">
-                    {item.title}
-                  </span>
-                  <span className="text-xs text-muted-foreground">•</span>
-                  <Badge
-                    variant="secondary"
-                    className="text-xs font-medium rounded-lg"
+                <p className="text-lg font-semibold tracking-tight text-foreground lg:text-xl">
+                  {item.title}
+                </p>
+              </header>
+
+              <ul className="mb-8 space-y-3">
+                {item.description.map((line, li) => (
+                  <li
+                    key={li}
+                    data-exp-line
+                    className="grid grid-cols-[auto_1fr] gap-3 text-[0.9375rem] leading-relaxed text-muted-foreground"
                   >
-                    {item.period}
-                  </Badge>
-                </div>
+                    <span
+                      aria-hidden="true"
+                      className="mt-2.5 h-px w-4 bg-primary"
+                    />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
 
-                <ul className="space-y-1.5 text-sm text-muted-foreground leading-relaxed mb-4">
-                  {item.description.map((line, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="text-primary mt-1.5 shrink-0">•</span>
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {item.techStack.map((tech, i) => (
-                    <Badge
-                      key={i}
-                      variant="secondary"
-                      className="flex items-center gap-1 text-xs rounded-md bg-muted/60 border-0"
-                    >
-                      <tech.icon className="w-3 h-3" />
-                      {tech.name}
-                    </Badge>
-                  ))}
-                </div>
+              <div data-exp-line className="flex flex-wrap gap-x-4 gap-y-2">
+                {item.techStack.map((tech) => (
+                  <span
+                    key={tech.name}
+                    className="type-label flex items-center gap-1.5 text-muted-foreground"
+                  >
+                    <tech.icon className="h-3 w-3" aria-hidden="true" />
+                    {tech.name}
+                  </span>
+                ))}
               </div>
-            </FadeInSection>
+            </article>
           ))}
         </div>
-      </FadeInSection>
+      </div>
     </section>
   );
 }
