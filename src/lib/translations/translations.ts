@@ -28,8 +28,18 @@ export const translations = {
       fullStackDeveloper: 'Full Stack Software Engineer',
       nodeJSDeveloper: 'NodeJS Developer - Software Engineer',
       azureAIEngineer: 'Azure / AI Full Stack Software Engineer',
+      appDeveloper: 'Software Engineer - App Developer',
       jobs: {
         job1: {
+          company: 'Lovelytics',
+          period: '2026/06 - Present',
+          description: [
+            'Responsible for full-stack development of applications within the Databricks environment, building end-to-end features that connect a React frontend to a backend service.',
+            'Integrated core components of the Databricks ecosystem, including Lakebase, Delta Tables, and Reporting, to support scalable data persistence and analytics.',
+            'Collaborated with cross-functional, international teams across Latin America and the United States in Agile environments.',
+          ],
+        },
+        job2: {
           company: 'Microsoft',
           period: '2025/08 - 2026/04',
           description: [
@@ -40,9 +50,9 @@ export const translations = {
             'Contributed to CI/CD automation with Azure DevOps and participated in Agile/Scrum ceremonies.',
           ],
         },
-        job2: {
+        job3: {
           company: 'Tres Pi',
-          period: '2025/02 - Present',
+          period: '2025/02 - 2026/07',
           description: [
             'Built and maintained features for Stanley Black & Decker platforms, including real-time WebSockets, Cron jobs, and performance optimizations.',
             'Built an OCR pipeline (Python FastAPI + Node.js + Azure OpenAI), improving model accuracy for automated image detection.',
@@ -51,7 +61,7 @@ export const translations = {
             'Collaborated with multiple international client teams in English across Agile environments.',
           ],
         },
-        job3: {
+        job4: {
           company: 'Globant',
           period: '2024/07 - 2025/01',
           description: [
@@ -61,7 +71,7 @@ export const translations = {
             'Developed AWS S3 image upload functionality, enhancing media management within the platform.',
           ],
         },
-        job4: {
+        job5: {
           company: 'Ingeniería Contable A²G',
           period: '2024/03 - 2024/07',
           description: [
@@ -71,7 +81,7 @@ export const translations = {
             'Applied clean architecture and Domain-Driven Design (DDD) principles for a maintainable codebase.',
           ],
         },
-        job5: {
+        job6: {
           company: 'Institución Universitaria Salazar y Herrera',
           period: '2023/08 - 2024/01',
           description: [
@@ -176,8 +186,18 @@ export const translations = {
       fullStackDeveloper: 'Ingeniero de Software Full Stack',
       nodeJSDeveloper: 'Desarrollador NodeJS - Ingeniero de Software',
       azureAIEngineer: 'Ingeniero Full Stack Azure / IA',
+      appDeveloper: 'Ingeniero de Software - Desarrollador de Aplicaciones',
       jobs: {
         job1: {
+          company: 'Lovelytics',
+          period: '2026/06 - Presente',
+          description: [
+            'Responsable del desarrollo full-stack de aplicaciones dentro del entorno de Databricks, construyendo funcionalidades de extremo a extremo que conectan un frontend en React con un servicio backend.',
+            'Integré componentes clave del ecosistema Databricks, incluyendo Lakebase, Delta Tables y Reporting, para soportar persistencia de datos y analítica escalables.',
+            'Colaboré con equipos internacionales y multidisciplinarios de Latinoamérica y Estados Unidos en entornos Agile.',
+          ],
+        },
+        job2: {
           company: 'Microsoft',
           period: '2025/08 - 2026/04',
           description: [
@@ -188,9 +208,9 @@ export const translations = {
             'Contribuí a la automatización CI/CD con Azure DevOps y participé en ceremonias Agile/Scrum.',
           ],
         },
-        job2: {
+        job3: {
           company: 'Tres Pi',
-          period: '2025/02 - Presente',
+          period: '2025/02 - 2026/07',
           description: [
             'Desarrollé y mantuve funcionalidades para las plataformas de Stanley Black & Decker, incluyendo WebSockets en tiempo real, trabajos Cron y optimizaciones de rendimiento.',
             'Construí un pipeline OCR (Python FastAPI + Node.js + Azure OpenAI), mejorando la precisión del modelo para detección automática de imágenes.',
@@ -199,7 +219,7 @@ export const translations = {
             'Colaboré con múltiples equipos internacionales en inglés en entornos Agile.',
           ],
         },
-        job3: {
+        job4: {
           company: 'Globant',
           period: '2024/07 - 2025/01',
           description: [
@@ -209,7 +229,7 @@ export const translations = {
             'Desarrollé funcionalidad de carga de imágenes en AWS S3, mejorando la gestión de medios en la plataforma.',
           ],
         },
-        job4: {
+        job5: {
           company: 'Ingeniería Contable A²G',
           period: '2024/03 - 2024/07',
           description: [
@@ -219,7 +239,7 @@ export const translations = {
             'Apliqué arquitectura limpia y principios de DDD para una base de código mantenible.',
           ],
         },
-        job5: {
+        job6: {
           company: 'Institución Universitaria Salazar y Herrera',
           period: '2023/08 - 2024/01',
           description: [
