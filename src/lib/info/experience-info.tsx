@@ -17,6 +17,7 @@ import {
   SiReact,
   SiPython,
   SiFastapi,
+  SiDatabricks,
 } from 'react-icons/si';
 import { FaCode, FaAws } from 'react-icons/fa';
 
@@ -26,9 +27,26 @@ import { Experience } from '../interfaces';
 export const getExperiences = (t: TFunction): Experience[] => [
   {
     period: t('experience.jobs.job1.period') as string,
-    title: t('experience.azureAIEngineer') as string,
+    title: t('experience.appDeveloper') as string,
     company: t('experience.jobs.job1.company') as string,
     description: t('experience.jobs.job1.description', {
+      returnObjects: true,
+    }) as string[],
+    techStack: [
+      { name: 'React', icon: SiReact },
+      { name: 'TypeScript', icon: SiTypescript },
+      { name: 'Python', icon: SiPython },
+      { name: 'FastAPI', icon: SiFastapi },
+      { name: 'Databricks', icon: SiDatabricks },
+      { name: 'Git', icon: SiGit },
+      { name: 'GitHub', icon: SiGithub },
+    ],
+  },
+  {
+    period: t('experience.jobs.job2.period') as string,
+    title: t('experience.azureAIEngineer') as string,
+    company: t('experience.jobs.job2.company') as string,
+    description: t('experience.jobs.job2.description', {
       returnObjects: true,
     }) as string[],
     techStack: [
@@ -44,10 +62,10 @@ export const getExperiences = (t: TFunction): Experience[] => [
     ],
   },
   {
-    period: t('experience.jobs.job2.period') as string,
+    period: t('experience.jobs.job3.period') as string,
     title: t('experience.fullStackDeveloper') as string,
-    company: t('experience.jobs.job2.company') as string,
-    description: t('experience.jobs.job2.description', {
+    company: t('experience.jobs.job3.company') as string,
+    description: t('experience.jobs.job3.description', {
       returnObjects: true,
     }) as string[],
     techStack: [
@@ -65,10 +83,10 @@ export const getExperiences = (t: TFunction): Experience[] => [
     ],
   },
   {
-    period: t('experience.jobs.job3.period') as string,
+    period: t('experience.jobs.job4.period') as string,
     title: t('experience.nodeJSDeveloper') as string,
-    company: t('experience.jobs.job3.company') as string,
-    description: t('experience.jobs.job3.description', {
+    company: t('experience.jobs.job4.company') as string,
+    description: t('experience.jobs.job4.description', {
       returnObjects: true,
     }) as string[],
     techStack: [
@@ -86,10 +104,10 @@ export const getExperiences = (t: TFunction): Experience[] => [
     ],
   },
   {
-    period: t('experience.jobs.job4.period') as string,
+    period: t('experience.jobs.job5.period') as string,
     title: t('experience.fullStackDeveloper') as string,
-    company: t('experience.jobs.job4.company') as string,
-    description: t('experience.jobs.job4.description', {
+    company: t('experience.jobs.job5.company') as string,
+    description: t('experience.jobs.job5.description', {
       returnObjects: true,
     }) as string[],
     techStack: [
@@ -104,10 +122,10 @@ export const getExperiences = (t: TFunction): Experience[] => [
     ],
   },
   {
-    period: t('experience.jobs.job5.period') as string,
+    period: t('experience.jobs.job6.period') as string,
     title: t('experience.fullStackDeveloper') as string,
-    company: t('experience.jobs.job5.company') as string,
-    description: t('experience.jobs.job5.description', {
+    company: t('experience.jobs.job6.company') as string,
+    description: t('experience.jobs.job6.description', {
       returnObjects: true,
     }) as string[],
     techStack: [
