@@ -53,7 +53,7 @@ For the stack and file-level architecture, see `CLAUDE.md` — it is the single 
 
 All real, all already in the repository — nothing here may be fabricated or embellished:
 
-- **Five roles**, `src/lib/translations/translations.ts`: Microsoft (2025/08–2026/04, Azure/AI Full Stack), Tres Pi (2025/02–present, Full Stack, working on Stanley Black & Decker platforms), Globant (2024/07–2025/01, NodeJS, IoT platform serving Amazon/Netflix/ByteDance, 40% performance improvement), Ingeniería Contable A²G (2024/03–2024/07), Institución Universitaria Salazar y Herrera (2023/08–2024/01, REABOT chatbot).
+- **Six roles**, `src/lib/translations/translations.ts`: Lovelytics (2026/06–present, Software Engineer / App Developer, full-stack apps inside the Databricks environment — Lakebase, Delta Tables, Reporting), Microsoft (2025/08–2026/04, Azure/AI Full Stack), Tres Pi (2025/02–2026/07, Full Stack, working on Stanley Black & Decker platforms), Globant (2024/07–2025/01, NodeJS, IoT platform serving Amazon/Netflix/ByteDance, 40% performance improvement), Ingeniería Contable A²G (2024/03–2024/07), Institución Universitaria Salazar y Herrera (2023/08–2024/01, REABOT chatbot).
 - **Four projects with live links, repos and screenshots** (`public/images/*.webp`): Felipe (RAG assistant), E-commerce microservices, Reume (scheduling), Tasktraker.
 - **Tech stack logos** — `src/lib/info/logos-info.tsx`.
 - **CV PDF** — `public/docs/CV David Tabares Seguro 2025-3.pdf`; the same résumé is the RAG corpus (`src/docs/david-resume.pdf`).
