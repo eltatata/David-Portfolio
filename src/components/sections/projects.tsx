@@ -1,103 +1,235 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { useGSAP } from '@gsap/react';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SiGithub } from 'react-icons/si';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { FadeInSection } from './fade-in-section';
+import { gsap, EASE } from '@/lib/motion/gsap';
+import { SectionHeader } from '@/components/craft/section-header';
+import { Magnetic } from '@/components/craft/magnetic';
 import { getProjects } from '@/lib/info/projects-info';
 
 export function Projects() {
   const { t } = useTranslation();
   const projects = getProjects(t);
+  const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(
+        '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+        () => {
+          const el = track.current;
+          if (!el) return;
+
+          const distance = () =>
+            Math.max(0, el.scrollWidth - window.innerWidth);
+
+          const tween = gsap.to(el, {
+            x: () => -distance(),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: stage.current,
+              pin: true,
+              scrub: 0.6,
+              start: 'center center+=32',
+              end: () => `+=${distance()}`,
+              invalidateOnRefresh: true,
+              anticipatePin: 1,
+              refreshPriority: 1,
+              onUpdate: (self) =>
+                gsap.set('[data-projects-progress]', { scaleX: self.progress }),
+            },
+          });
+
+          const plates = gsap.utils.toArray<HTMLElement>(
+            '[data-project-plate]',
+          );
+          plates.forEach((plate) => {
+            gsap.fromTo(
+              plate,
+              { xPercent: -6 },
+              {
+                xPercent: 6,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: plate.parentElement,
+                  containerAnimation: tween,
+                  start: 'left right',
+                  end: 'right left',
+                  scrub: true,
+                },
+              },
+            );
+          });
+
+          return () => tween.kill();
+        },
+      );
+
+      mm.add(
+        '(max-width: 767px) and (prefers-reduced-motion: no-preference)',
+        () => {
+          gsap.utils
+            .toArray<HTMLElement>('[data-project-panel]')
+            .forEach((panel) => {
+              gsap.from(panel, {
+                opacity: 0,
+                y: 32,
+                duration: 0.8,
+                ease: EASE.out,
+                scrollTrigger: { trigger: panel, start: 'top 85%', once: true },
+              });
+            });
+        },
+      );
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
 
   return (
-    <section id="projects" className="py-24 px-6">
-      <FadeInSection className="max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-<h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-            {t('projects.title')}
-          </h2>
-        </div>
+    <section ref={root} id="projects" className="py-16 sm:py-24 lg:py-32">
+      <div className="gutter">
+        <SectionHeader
+          title={t('projects.title')}
+          legend={t('projects.label')}
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-          {projects.map((project, index: number) => (
-            <FadeInSection key={index} delay={index * 0.1}>
-              <Card className="backdrop-blur-xl bg-card/60 border-border/60 hover:bg-card/80 hover:border-border transition-all duration-300 group h-full rounded-2xl overflow-hidden">
-                <CardContent className="p-0">
-                  <div className="aspect-video bg-muted overflow-hidden">
-                    <img
-                      src={project.image || '/placeholder.svg'}
-                      alt={project.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                    />
+        <div className="mt-6 flex items-center justify-between gap-6">
+          <span className="type-label hidden items-center gap-2 text-muted-foreground md:flex">
+            {t('projects.hint')}
+            <ArrowRight className="h-3 w-3" />
+          </span>
+          <div className="hidden h-px flex-1 bg-hairline md:block">
+            <span
+              data-projects-progress
+              className="block h-px origin-left scale-x-0 bg-primary"
+            />
+          </div>
+          <span className="type-label text-muted-foreground" data-numeric>
+            {String(projects.length).padStart(2, '0')}
+          </span>
+        </div>
+      </div>
+
+      <div ref={stage} className="mt-8 md:mt-10 md:overflow-clip">
+        <div
+          ref={track}
+          className="flex flex-col gap-16 md:flex-row md:items-center md:gap-0 md:will-change-transform"
+        >
+          {projects.map((project, i) => (
+            <article
+              key={project.title}
+              data-project-panel
+              className="gutter flex w-full shrink-0 flex-col justify-center gap-6 md:w-[76vw] lg:w-[64vw] xl:w-[56vw]"
+            >
+              <div className="relative aspect-[16/10] overflow-clip border border-hairline bg-surface md:aspect-auto md:h-[42svh]">
+                <div
+                  data-project-plate
+                  className="absolute inset-0 scale-[1.14]"
+                >
+                  <Image
+                    src={project.image}
+                    alt={`${project.title} — interface screenshot`}
+                    fill
+                    sizes="(max-width: 768px) 92vw, 60vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-x-8 gap-y-5 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <span
+                    className="type-label mb-2.5 block text-muted-foreground"
+                    data-numeric
+                  >
+                    {String(i + 1).padStart(2, '0')} /{' '}
+                    {String(projects.length).padStart(2, '0')}
+                  </span>
+
+                  <h3 className="type-display type-display-sm mb-2.5">
+                    {project.title}
+                  </h3>
+
+                  <p className="text-[0.9375rem] leading-relaxed text-muted-foreground">
+                    {project.description}
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-5 lg:col-span-5">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                    {project.techStack.map((tech) => (
+                      <span
+                        key={tech.name}
+                        className="type-label flex items-center gap-1.5 text-muted-foreground"
+                      >
+                        <tech.icon className="h-3 w-3" aria-hidden="true" />
+                        {tech.name}
+                      </span>
+                    ))}
                   </div>
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-lg font-semibold tracking-tight">
-                        {project.title}
-                      </h3>
-                      <div className="flex items-center gap-1.5">
-                        {project.link && (
-                          <Link
-                            className="h-8 w-8 flex items-center justify-center rounded-lg border border-border/60 bg-background/60 hover:bg-muted transition-colors"
-                            href={project.link}
-                            target="_blank"
-                            aria-label="Live application"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </Link>
-                        )}
-                        <Link
-                          className="h-8 w-8 flex items-center justify-center rounded-lg border border-border/60 bg-background/60 hover:bg-muted transition-colors"
-                          href={project.github}
-                          target="_blank"
-                          aria-label="Source code on GitHub"
-                        >
-                          <SiGithub className="h-3.5 w-3.5" />
-                        </Link>
-                      </div>
-                    </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.techStack.map((tech, techIndex) => {
-                        const IconComponent = tech.icon;
-                        return (
-                          <Badge
-                            key={techIndex}
-                            variant="secondary"
-                            className="flex items-center gap-1 text-xs rounded-md bg-muted/60 border-0"
-                          >
-                            <IconComponent className="h-3 w-3" />
-                            {tech.name}
-                          </Badge>
-                        );
-                      })}
-                    </div>
+
+                  <div className="mt-auto flex flex-wrap gap-2.5">
+                    {project.link ? (
+                      <Link
+                        href={project.link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="type-label inline-flex h-11 items-center gap-2 bg-foreground px-5 text-background transition-colors hover:bg-primary hover:text-primary-foreground"
+                      >
+                        {t('projects.live')}
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
+                    ) : null}
+                    <Link
+                      href={project.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="type-label inline-flex h-11 items-center gap-2 border border-hairline px-5 transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+                    >
+                      <SiGithub className="h-3.5 w-3.5" />
+                      {t('projects.code')}
+                    </Link>
                   </div>
-                </CardContent>
-              </Card>
-            </FadeInSection>
+                </div>
+              </div>
+            </article>
           ))}
-        </div>
 
-        <FadeInSection className="text-center">
-          <Link
-            className="inline-flex items-center text-sm font-medium border border-border/60 rounded-xl py-2.5 px-5 bg-background/60 hover:bg-muted transition-colors"
-            href="https://github.com/eltatata"
-            target="_blank"
+          <div
+            data-project-panel
+            className="gutter flex w-full shrink-0 items-center md:w-[46vw] lg:w-[36vw]"
           >
-            <SiGithub className="mr-2 h-4 w-4" />
-            {t('projects.viewProject')}
-          </Link>
-        </FadeInSection>
-      </FadeInSection>
+            <Magnetic>
+              <Link
+                href="https://github.com/eltatata"
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex flex-col gap-4"
+              >
+                <span className="type-display type-display-md text-primary">
+                  {t('projects.viewProject')}
+                </span>
+                <span className="type-label inline-flex items-center gap-2 text-muted-foreground">
+                  <SiGithub className="h-4 w-4" />
+                  github.com/eltatata
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </span>
+              </Link>
+            </Magnetic>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
