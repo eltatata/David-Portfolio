@@ -5,16 +5,26 @@ export const translations = {
       experience: 'Experience',
       projects: 'Projects',
       contact: 'Contact',
+      ai: 'David AI',
+      menu: 'Menu',
+      close: 'Close',
     },
     about: {
-      greeting: "Hi, I'm David 👋",
-      title: 'Full Stack Software Engineer | AI Engineer',
       description:
         'Full Stack Software Engineer with 3+ years of experience creating scalable, user-focused solutions across enterprise environments. Skilled in TypeScript, JavaScript, Node.js, React, and Python, with proven experience deploying cloud-native solutions on Azure and AWS, and integrating Generative AI into production systems.',
       downloadCV: 'Download CV',
+      display: {
+        lines: ['Full Stack', 'Software Engineer'],
+        accent: 1,
+      },
+      scroll: 'Scroll',
+      stackLabel: 'Working with',
     },
     experience: {
       title: 'Experience',
+      label: 'Where I have worked',
+      current: 'Current',
+      counter: 'Role',
       fullStackDeveloper: 'Full Stack Software Engineer',
       nodeJSDeveloper: 'NodeJS Developer - Software Engineer',
       azureAIEngineer: 'Azure / AI Full Stack Software Engineer',
@@ -75,6 +85,10 @@ export const translations = {
     projects: {
       title: 'Projects',
       viewProject: 'More projects',
+      label: 'Things I have built',
+      hint: 'Scroll to browse',
+      live: 'Live site',
+      code: 'Source code',
       items: {
         felipe: {
           title: 'Felipe',
@@ -102,14 +116,35 @@ export const translations = {
       title: 'Contact me',
       description:
         'If you want to know more about me or talk about new projects, feel free to contact me through any of these channels.',
+      label: 'Get in touch',
     },
     footer: {
       copyright: 'Copyright © 2025 David Tabares Seguro. All rights reserved.',
+      builtWith: 'Built with Next.js, GSAP and a RAG on my own résumé',
+      backToTop: 'Back to top',
     },
     chat: {
       welcomeMessage:
         "Hi! I'm David. Feel free to ask me anything about my work or experience.",
-      placeholder: 'Type your message...',
+      placeholder: 'Type your message…',
+      label: 'Ask, do not scroll',
+      title: 'Interrogate my résumé',
+      description:
+        'This is not a demo. It is a retrieval-augmented assistant running on my actual résumé — LangGraph orchestration, OpenAI embeddings and MongoDB Atlas vector search. Ask it something a CV would not answer.',
+      send: 'Send',
+      thinkingStages: [
+        'Searching my résumé…',
+        'Retrieving passages…',
+        'Composing an answer…',
+      ],
+      suggestionsLabel: 'Try asking',
+      suggestions: [
+        'What did you build at Microsoft?',
+        'Do you have production experience with Generative AI?',
+        'Which cloud platforms have you deployed to?',
+      ],
+      disclaimer: 'Answers are generated from my résumé and may be imprecise.',
+      reset: 'Clear conversation',
     },
   },
   es: {
@@ -118,16 +153,26 @@ export const translations = {
       experience: 'Experiencia',
       projects: 'Proyectos',
       contact: 'Contacto',
+      ai: 'David AI',
+      menu: 'Menú',
+      close: 'Cerrar',
     },
     about: {
-      greeting: 'Hola, soy David 👋',
-      title: 'Ingeniero de Software Full Stack | Ingeniero de IA',
       description:
         'Ingeniero de Software Full Stack con más de 3 años de experiencia creando soluciones escalables y centradas en el usuario en entornos empresariales. Especializado en TypeScript, JavaScript, Node.js, React y Python, con experiencia comprobada desplegando soluciones cloud-native en Azure y AWS, e integrando IA Generativa en sistemas en producción.',
       downloadCV: 'Descargar CV',
+      display: {
+        lines: ['Ingeniero de Software', 'Full Stack'],
+        accent: 0,
+      },
+      scroll: 'Desplaza',
+      stackLabel: 'Trabajo con',
     },
     experience: {
       title: 'Experiencia',
+      label: 'Dónde he trabajado',
+      current: 'Actual',
+      counter: 'Puesto',
       fullStackDeveloper: 'Ingeniero de Software Full Stack',
       nodeJSDeveloper: 'Desarrollador NodeJS - Ingeniero de Software',
       azureAIEngineer: 'Ingeniero Full Stack Azure / IA',
@@ -188,6 +233,10 @@ export const translations = {
     projects: {
       title: 'Proyectos',
       viewProject: 'Mas proyectos',
+      label: 'Lo que he construido',
+      hint: 'Desplaza para recorrer',
+      live: 'Sitio en vivo',
+      code: 'Código fuente',
       items: {
         felipe: {
           title: 'Felipe',
@@ -215,15 +264,37 @@ export const translations = {
       title: 'Contáctame',
       description:
         'Si quieres saber más sobre mí o hablar sobre nuevos proyectos, no dudes en contactarme por algunos de estos medios.',
+      label: 'Hablemos',
     },
     footer: {
       copyright:
         'Copyright © 2025 David Tabares Seguro. Todos los derechos reservados.',
+      builtWith: 'Hecho con Next.js, GSAP y un RAG sobre mi propio CV',
+      backToTop: 'Volver arriba',
     },
     chat: {
       welcomeMessage:
         '¡Hola! Soy David. Siéntete libre de preguntarme cualquier cosa sobre mi trabajo o experiencia.',
-      placeholder: 'Escribe tu mensaje...',
+      placeholder: 'Escribe tu mensaje…',
+      label: 'Pregunta, no scrollees',
+      title: 'Interroga mi CV',
+      description:
+        'Esto no es una demo. Es un asistente con recuperación aumentada corriendo sobre mi CV real — orquestación con LangGraph, embeddings de OpenAI y búsqueda vectorial en MongoDB Atlas. Pregúntale algo que un CV no respondería.',
+      send: 'Enviar',
+      thinkingStages: [
+        'Buscando en mi CV…',
+        'Recuperando fragmentos…',
+        'Redactando respuesta…',
+      ],
+      suggestionsLabel: 'Prueba a preguntar',
+      suggestions: [
+        '¿Qué construiste en Microsoft?',
+        '¿Tienes experiencia con IA Generativa en producción?',
+        '¿En qué plataformas cloud has desplegado?',
+      ],
+      disclaimer:
+        'Las respuestas se generan a partir de mi CV y pueden ser imprecisas.',
+      reset: 'Limpiar conversación',
     },
   },
 };
