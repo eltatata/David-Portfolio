@@ -1,46 +1,48 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Languages } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+
+const LANGUAGES = [
+  { code: 'en', label: 'EN', name: 'English' },
+  { code: 'es', label: 'ES', name: 'Español' },
+] as const;
 
 export function LanguageSwitcher() {
   const { i18n } = useTranslation();
+  const [mounted, setMounted] = useState(false);
 
-  const changeLanguage = (lng: string) => {
-    i18n.changeLanguage(lng);
-  };
+  useEffect(() => setMounted(true), []);
+
+  const current = i18n.resolvedLanguage?.split('-')[0] ?? 'en';
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="backdrop-blur-md bg-background/50 cursor-pointer"
-        >
-          <Languages className="h-4 w-4" />
-          <span className="sr-only">Toggle language</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="backdrop-blur-md bg-background/95"
-      >
-        <DropdownMenuItem onClick={() => changeLanguage('en')}>
-          English
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => changeLanguage('es')}>
-          Español
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div
+      role="group"
+      aria-label="Language"
+      className="flex h-10 items-center border border-hairline"
+    >
+      {LANGUAGES.map((language) => {
+        const isActive = mounted && current === language.code;
+        return (
+          <button
+            key={language.code}
+            type="button"
+            onClick={() => i18n.changeLanguage(language.code)}
+            aria-pressed={isActive}
+            aria-label={language.name}
+            className={cn(
+              'type-label h-full cursor-pointer px-2.5 transition-colors',
+              isActive
+                ? 'bg-foreground text-background'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {language.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
