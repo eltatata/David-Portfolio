@@ -2,6 +2,15 @@
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
+  },
+  // .next is rewritten constantly by Turbopack; watching it makes the editor
+  // hold handles on files Next is trying to atomically rename (EPERM on Windows).
+  "files.watcherExclude": {
+    "**/.next/**": true,
+    "**/node_modules/**": true
+  },
+  "search.exclude": {
+    "**/.next": true
   }
   // "[typescript]": {
   //   "editor.defaultFormatter": "esbenp.prettier-vscode"
