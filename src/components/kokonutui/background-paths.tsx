@@ -1,7 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
-import React, { memo, useMemo } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 interface Point {
@@ -52,10 +51,6 @@ function generateAestheticPath(
     points.push({ x: baseX * position, y: baseY + wave1 + wave2 + wave3 });
   }
 
-  // Coordinates are rounded before they reach the path string. Full float
-  // precision serialises differently between the Node render and the browser
-  // render, which React reports as a hydration mismatch on every path; two
-  // decimals is far below one device pixel at this viewBox scale.
   const r = (value: number) => Math.round(value * 100) / 100;
 
   return points
@@ -70,19 +65,40 @@ function generateAestheticPath(
     .join(' ');
 }
 
+function PathLayer({ paths }: { paths: PathData[] }) {
+  return (
+    <svg
+      className="h-full w-full"
+      fill="none"
+      preserveAspectRatio="xMidYMid slice"
+      viewBox="-2400 -800 4800 1600"
+    >
+      {paths.map((path) => (
+        <path
+          d={path.d}
+          key={path.id}
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeWidth={path.width}
+          style={{ opacity: path.opacity }}
+        />
+      ))}
+    </svg>
+  );
+}
+
 interface BackgroundPathsProps {
   className?: string;
   position?: number;
 }
 
-/**
- * Ambient path field. Sits behind content as a decorative layer, so it is
- * hidden from assistive technology and pinned to `pointer-events: none`.
- */
 export default memo(function BackgroundPaths({
   className,
   position = 1,
 }: BackgroundPathsProps) {
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
   const primaryPaths: PathData[] = useMemo(
     () =>
       Array.from({ length: 8 }, (_, i) => ({
@@ -105,60 +121,35 @@ export default memo(function BackgroundPaths({
     [position],
   );
 
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: '10% 0px' },
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
       aria-hidden="true"
+      ref={host}
       className={cn(
         'pointer-events-none absolute inset-0 overflow-clip',
         className,
       )}
     >
-      <svg
-        className="h-full w-full"
-        fill="none"
-        preserveAspectRatio="xMidYMid slice"
-        viewBox="-2400 -800 4800 1600"
-      >
-        <g>
-          {primaryPaths.map((path, i) => (
-            <motion.path
-              animate={{ y: [0, -18, 0] }}
-              d={path.d}
-              key={path.id}
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeWidth={path.width}
-              style={{ opacity: path.opacity }}
-              transition={{
-                duration: 14 + i,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: 'easeInOut',
-                repeatType: 'reverse',
-              }}
-            />
-          ))}
-        </g>
+      <div className={cn('absolute inset-0', visible && 'path-drift-slow')}>
+        <PathLayer paths={primaryPaths} />
+      </div>
 
-        <g>
-          {secondaryPaths.map((path, i) => (
-            <motion.path
-              animate={{ y: [0, -10, 0] }}
-              d={path.d}
-              key={path.id}
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeWidth={path.width}
-              style={{ opacity: path.opacity }}
-              transition={{
-                duration: 11 + i,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: 'easeInOut',
-                repeatType: 'reverse',
-              }}
-            />
-          ))}
-        </g>
-      </svg>
+      <div className={cn('absolute inset-0', visible && 'path-drift-fast')}>
+        <PathLayer paths={secondaryPaths} />
+      </div>
     </div>
   );
 });
