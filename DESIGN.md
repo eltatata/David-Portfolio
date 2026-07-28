@@ -190,6 +190,8 @@ Composition primitives live in `src/components/craft/`:
 
 kokonutui components live in `src/components/kokonutui/` with upstream attribution kept and adaptations documented in each file header: `background-paths` (ambient field, re-themed to `currentColor`), `ai-text-loading` (chat waiting state, gradient text removed), `sliced-text` (contact channel hover).
 
+`background-paths` no longer animates its paths individually the way upstream does. Eighteen animated SVG paths meant a full repaint of a viewport-sized raster every frame, on the same main thread Lenis drives page scroll on — the DavidAI section visibly stuttered on low-end devices. The SVG is now static and only its two wrapper layers drift, via the compositor-owned `.path-drift-slow` / `.path-drift-fast` transforms, mounted only while the field is in the viewport. The rule generalises: decorative loops that run forever must be transform-only, promoted, and off when off screen.
+
 **Motion.** GSAP + ScrollTrigger throughout, Lenis for scroll. One easing vocabulary — everything decelerates from a fast start (`expo.out` / `power3.out`); nothing eases in. Every timeline is wrapped in `gsap.matchMedia('(prefers-reduced-motion: no-preference)')`, and Lenis is skipped entirely under reduced motion because a smoothed scroll is itself motion.
 
 ## Do's and Don'ts
@@ -202,6 +204,7 @@ kokonutui components live in `src/components/kokonutui/` with upstream attributi
 - Gate every new timeline on `prefers-reduced-motion` and animate *from* hidden.
 - Repeat information that a sticky index carries when that index is not rendered at small sizes.
 - Pin plate heights to the viewport inside any pinned horizontal stage.
+- Keep infinite decorative loops transform-only, on a promoted layer, and unmounted while off screen.
 
 **Don't**
 
