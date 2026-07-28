@@ -215,6 +215,38 @@
     animation: dot-cycle 1.4s ease-in-out infinite;
   }
 
+  @keyframes path-drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, calc(var(--drift) * -1), 0);
+    }
+  }
+
+  .path-drift-slow,
+  .path-drift-fast {
+    will-change: transform;
+    animation: path-drift var(--drift-duration) ease-in-out infinite alternate;
+  }
+
+  .path-drift-slow {
+    --drift: 9px;
+    --drift-duration: 17s;
+  }
+
+  .path-drift-fast {
+    --drift: 5px;
+    --drift-duration: 13s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .path-drift-slow,
+    .path-drift-fast {
+      will-change: auto;
+      animation: none;
+    }
+  }
 }
 
 ::view-transition-old(root),
