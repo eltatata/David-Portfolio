@@ -21,6 +21,7 @@ export function DavidAI() {
   const [input, setInput] = useState('');
   const { messages, sendMessage, status, setMessages } = useChat({ transport });
   const scroller = useRef<HTMLDivElement>(null);
+  const pinned = useRef(true);
   const { textareaRef, adjustHeight } = useAutoResizeTextarea({
     minHeight: 52,
     maxHeight: 160,
@@ -36,13 +37,28 @@ export function DavidAI() {
 
   useEffect(() => {
     const el = scroller.current;
-    if (!el) return;
-    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    if (!el || !pinned.current) return;
+
+    const frame = requestAnimationFrame(() => {
+      el.scrollTo({
+        top: el.scrollHeight,
+        behavior: status === 'streaming' ? 'auto' : 'smooth',
+      });
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, [messages, status]);
+
+  const handleScroll = () => {
+    const el = scroller.current;
+    if (!el) return;
+    pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+  };
 
   const submit = (text: string) => {
     const value = text.trim();
     if (!value || isBusy) return;
+    pinned.current = true;
     sendMessage({ text: value });
     setInput('');
     adjustHeight(true);
@@ -117,6 +133,7 @@ export function DavidAI() {
 
               <div
                 ref={scroller}
+                onScroll={handleScroll}
                 className="chat-scroll flex-1 space-y-4 overflow-y-auto px-5 py-5"
                 aria-live="polite"
                 aria-atomic="false"
