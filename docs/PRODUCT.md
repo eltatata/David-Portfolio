@@ -41,7 +41,7 @@ The portfolio does not describe an AI engineer — it *is* one. A RAG chatbot ("
 
 **Committed dependencies:** GSAP + ScrollTrigger is the motion library; kokonutui is the component source (installed through the shadcn CLI registry). Deployed on Vercel with Analytics and Speed Insights.
 
-For the stack and file-level architecture, see `CLAUDE.md` — it is the single source and this file does not restate it.
+For the stack and file-level architecture, see `docs/ARCHITECTURE.md` — it is the single source and this file does not restate it.
 
 ## Brand Commitments
 
