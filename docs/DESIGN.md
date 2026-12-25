@@ -102,7 +102,7 @@ The canvas tokens are never used for interface text. No gradients, glows or scan
 
 **JetBrains Mono** for everything: the canvas and the interface are made of the same letter. Hierarchy comes from size, weight and colour.
 
-The hero headline is the protagonist of the first screen. Its lines are set in the copy, one per language, because word order differs. Display type uses tight tracking to undo the airiness of a monospace at large sizes.
+The hero headline is the protagonist of the first screen. Its lines are set in the copy, per language, with the role in green above the specialities. Display type uses tight tracking to undo the airiness of a monospace at large sizes.
 
 Body text never goes below 13px and is capped at 68ch.
 

@@ -31,7 +31,7 @@ Fixed 64px header with three blocks: the name, the section links and the languag
 
 The headline, a short pitch, the CV download, LinkedIn and GitHub links, and a marquee with the stack. Behind them, Korea: a hanok pavilion, ridges with Namsan tower and a skyline.
 
-- The headline comes from `about.display`: `lines` is an array and `accent` is the index of the green line. They differ per language because word order does.
+- The headline comes from `about.display`: `lines` is an array and `accent` is the index of the green line. Both languages put the role first, in green, and the specialities below. The CV opens with the same titles, separated by `|`: change them together.
 - A butterfly opens the page. It has the screen to itself for 1.3 s from its first frame: the wings uncover only the scene, and the navbar and all the text fade in when it ends. Any scroll, click or key hurries it. If the script is late, CSS opens the page on its own.
 - The CV link points to a file in `public/docs/` by its exact name. See `CONTENT_I18N.md` before replacing it.
 
