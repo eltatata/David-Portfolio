@@ -32,9 +32,9 @@ t('chat.suggestions', { returnObjects: true }) as string[]; // arrays and object
 - A key missing in `es` falls back to English. A key missing in both renders its own path on screen.
 - `fallbackLng` can hide a forgotten translation, so check both languages in the browser.
 
-**Current language behaviour:** every page load starts in English. `lng: 'en'` in the setup turns off browser detection and overwrites the stored choice, so the switcher only lasts until the next reload. `<html lang>` also stays `en`. See `KNOWN_ISSUES.md`.
+**Current language behaviour:** every page load starts in English. `lng: 'en'` in the setup turns off browser detection and overwrites the stored choice, so the switcher only lasts until the next reload. `<html lang>` follows the switcher. See `KNOWN_ISSUES.md`.
 
-Some strings are not translated today: the theme toggle's label, the "Language" and "Sections" labels, the skip link and the image `alt` suffix.
+Some strings are not translated today: the "Language" and "Sections" labels, the skip link and the image `alt` suffix.
 
 ## Recipes
 
@@ -51,16 +51,16 @@ Roles are numbered newest first: `job1` is the most recent.
 3. In `experience-info.tsx`, add the entry at the top and renumber the `jobN` references below it.
 4. For an ongoing role, end `period` with `Present` / `Presente`; that shows the "Current" badge. Close the previous role if it ended.
 5. Update the evidence list in `PRODUCT.md`.
-6. Update both PDFs and re-ingest (below), or the chatbot will contradict the page.
+6. Change `EXPERIENCE.count` in `src/lib/ascii/score.ts` and add the role's instrument in the same position (see "Change or add a scene" in `ASCII_ENGINE.md`). In `experience.tsx`, the index has one column per role: change `grid-cols-6`.
+7. Update both PDFs and re-ingest (below), or the chatbot will contradict the page.
 
 ### Add a project
 
 1. Add `projects.items.<key>` with `title` and `description` in both languages.
-2. Put a `.webp` screenshot in `public/images/`. Desktop plates are cropped by viewport height, so keep the subject centred.
+2. Put a `.webp` screenshot in `public/images/`. It shows in a 2:1 plate: a taller image pans from top to bottom when the page is pinned and shows whole when it flows, so nothing needs cropping.
 3. Add the entry to `projects-info.tsx`. `github` is required and `link` is optional.
 4. Update `PRODUCT.md`.
-
-The counter and the horizontal track adjust on their own.
+5. Change `PROJECTS.count` in `src/lib/ascii/score.ts` and add its phenomenon to `PHENOMENA`, in the same order (`ASCII_ENGINE.md`).
 
 ### Update the CV
 

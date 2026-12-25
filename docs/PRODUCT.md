@@ -35,11 +35,10 @@ The portfolio does not describe an AI engineer — it *is* one. A RAG chatbot ("
 
 **Must keep working — these are not open to redesign:**
 
-- **David AI chat (RAG)** — `src/app/api/chat/route.ts`. Functionality is fixed; its UI and entry point are open.
+- **David AI chat (RAG)** — `src/app/api/chat/route.ts`. Functionality is fixed. It is built but not on show at the moment; see `SHOW_DAVID_AI` in `SECTIONS.md`.
 - **Bilingual EN/ES** — all copy lives in `src/lib/translations/translations.ts`. Any new copy the design needs must ship in both languages.
-- **Dark / light mode** — every design decision must be fully resolved in both, not merely functional in one.
 
-**Committed dependencies:** GSAP + ScrollTrigger is the motion library; kokonutui is the component source (installed through the shadcn CLI registry). Deployed on Vercel with Analytics and Speed Insights.
+**Committed dependencies:** GSAP + ScrollTrigger is the motion library; kokonutui is the source of the chat's vendored components (installed through the shadcn CLI registry). Deployed on Vercel with Analytics and Speed Insights.
 
 For the stack and file-level architecture, see `docs/ARCHITECTURE.md` — it is the single source and this file does not restate it.
 
@@ -71,4 +70,4 @@ Absent, and not to be invented: testimonials, client quotes, metrics beyond the 
 
 ## Accessibility & Inclusion
 
-No product-specific standard beyond the baseline: keyboard reachability of every action including the chat, `prefers-reduced-motion` honored across all GSAP work, and WCAG AA contrast in both themes.
+No product-specific standard beyond the baseline: keyboard reachability of every action including the chat, `prefers-reduced-motion` honored across all GSAP work, and WCAG AA contrast for all text over the canvas.
