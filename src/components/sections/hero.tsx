@@ -76,7 +76,7 @@ export function Hero() {
               <div className="mt-5 flex flex-wrap items-center gap-3 lg:mt-8">
                 <Magnetic>
                   <a
-                    href="/docs/CV David Tabares Seguro 2025-3.pdf"
+                    href="/docs/CV David Tabares Seguro 2027.pdf"
                     download
                     className="type-label inline-flex h-12 items-center gap-2.5 bg-primary px-5 font-medium text-primary-foreground transition-colors hover:bg-foreground"
                   >
