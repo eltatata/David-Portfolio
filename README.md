@@ -60,7 +60,7 @@ Open http://localhost:3000.
 | Command | What it does |
 | --- | --- |
 | `bun dev` | Dev server at `localhost:3000` (Turbopack) |
-| `bun build` | Production build |
+| `bun run build` | Production build |
 | `bun lint` | ESLint flat config — Prettier runs as a rule, so formatting errors fail lint |
 | `bun run ingest` | Re-embed the résumé PDF into Atlas (wipes the collection first) |
 
