@@ -134,7 +134,7 @@ export function Hero() {
             </div>
 
             <div className="rule py-3.5 lg:py-5">
-              <Marquee speed={38}>
+              <Marquee>
                 {logosInfo.map((logo) => (
                   <span
                     key={logo.name}
