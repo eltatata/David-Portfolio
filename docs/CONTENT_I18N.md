@@ -14,6 +14,7 @@ Where every word and fact on the page lives, and how to change it. `PRODUCT.md` 
 | GitHub and LinkedIn addresses | `src/lib/info/profile.ts` |
 | Contact channels | `src/components/sections/contact.tsx` |
 | Page title and SEO description (English only) | `src/app/layout.tsx` |
+| Image shown when the link is shared | `src/app/opengraph-image.png`, with its text in `opengraph-image.alt.txt` |
 | Project screenshots | `public/images/*.webp` |
 | Downloadable CV | `public/docs/CV David Tabares Seguro 2027.pdf` |
 

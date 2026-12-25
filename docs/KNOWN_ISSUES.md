@@ -13,7 +13,5 @@ A visitor with a Spanish browser gets English, and choosing Spanish lasts until 
 
 ## Minor
 
-- **No social preview image.** The Twitter card is `summary_large_image`, but no image is defined for it or for OpenGraph.
 - **Some labels are English only;** they are listed in `CONTENT_I18N.md`.
-- **The footer year is fixed at 2025** in both languages.
 - **Next.js and React Hooks lint rules don't run.** See `DEPENDENCIES.md`.

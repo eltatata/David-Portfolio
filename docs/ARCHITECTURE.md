@@ -35,7 +35,7 @@ There are no Route Handlers, Server Actions, middleware or dynamic segments.
 
 ## Page composition
 
-`src/app/page.tsx` renders `AsciiStage` (the canvas behind everything) and `Navbar`, then `<main id="main">` with `Hero → Experience → Projects → Contact`. The footer is inside Contact.
+`src/app/page.tsx` renders `AsciiStage` (the canvas behind everything) and `Navbar`, then `<main id="main">` with `Hero → Experience → Projects → Contact`. The footer goes inside Contact, as its `children`.
 
 `src/app/layout.tsx` wraps the page:
 
@@ -60,7 +60,7 @@ There are no internal routes to navigate to, so links are plain `<a>`: anchors, 
 
 | Path | Contents | Documented in |
 |---|---|---|
-| `src/app/` | Layout, page, `globals.css`, icons | This file, `DESIGN.md` |
+| `src/app/` | Layout, page, `globals.css`, icons, social preview image | This file, `DESIGN.md` |
 | `src/components/sections/` | `hero`, `experience`, `projects`, `contact`, `footer` | `SECTIONS.md` |
 | `src/components/navbar/` | `navbar`, `mobile-menu`, `language-switcher` | `FRONTEND.md` |
 | `src/components/providers/` | i18n, smooth scroll | `FRONTEND.md` |

@@ -31,7 +31,7 @@ Fixed 64px header with three blocks: the name, the section links and the languag
 
 The headline, a short pitch, the CV download, LinkedIn and GitHub links, and a marquee with the stack. Behind them, Korea: a hanok pavilion, ridges with Namsan tower and a skyline.
 
-- The headline comes from `about.display`: `lines` is an array and `accent` is the index of the green line. Both languages put the role first, in green, and the specialities below. The CV opens with the same titles, separated by `|`: change them together.
+- The headline comes from `about.display`: `lines` is an array and `accent` is the index of the green line. Both languages put the role first, in green, and the specialities below. The CV opens with the same titles, separated by `|`, and the social preview image and the page title repeat them: change them together.
 - A butterfly opens the page. It has the screen to itself for 1.3 s from its first frame: the wings uncover only the scene, and the navbar and all the text fade in when it ends. Any scroll, click or key hurries it. If the script is late, CSS opens the page on its own.
 - The CV link points to a file in `public/docs/` by its exact name. See `CONTENT_I18N.md` before replacing it.
 
@@ -60,4 +60,4 @@ To add a channel, add an entry to `CHANNELS`. Labels and handles are not transla
 
 ## Footer
 
-Copyright, a "built with" line (from `lg` up) and a link back to `#about-me`. It sits at the bottom of Contact's stage. The copyright year is a literal in both languages.
+Copyright, a "built with" line (from `lg` up) and a link back to `#about-me`. It sits at the bottom of Contact's stage. `page.tsx` passes it to Contact as `children`, with the copyright year of the build: it can't change between server and browser, and every deploy brings it up to date.
