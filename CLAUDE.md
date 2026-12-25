@@ -1,80 +1,115 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Bilingual (EN/ES) single-page portfolio with a RAG chatbot that speaks as David.
+
+**Stack:** Next.js 16 App Router · React 19 · TypeScript (strict) · Tailwind CSS v4 · GSAP + Lenis · i18next · AI SDK v6 · LangChain v1 / LangGraph · MongoDB Atlas Vector Search
 
 ## Commands
 
+Always use **bun**, never npm/yarn/pnpm.
+
 ```bash
-bun dev        # Dev server at localhost:3000 (Next 16 → Turbopack by default)
-bun build      # Production build
-bun lint       # ESLint flat config; Prettier runs as an ESLint rule, so lint failures include formatting
-bun run ingest # Re-embed src/docs/david-resume.pdf into Atlas — WIPES the collection first
+bun dev         # Dev server at localhost:3000 (Turbopack)
+bun run build   # Production build (plain `bun build` invokes Bun's own bundler, not Next)
+bun lint        # ESLint; Prettier runs as a rule, so formatting errors fail lint
+bun run ingest  # Re-embed the résumé into Atlas — WIPES the collection first; never run unasked
 ```
 
-> Always use **bun**, never npm/yarn/pnpm.
+There is no test suite. Before calling a code change done, run `bun lint` and `bun run build`.
 
-## Environment
+## Documentation
 
-Copy `.env.template` → `.env.local`:
+Read the relevant document **before** working in its area, and update it in the same change when you alter what it describes.
 
-- `MONGODB_ATLAS_URI`, `DATABASE_NAME` (`portfolio-rag`), `COLLECTION_NAME` (`data`)
-- `OPENAI_API_KEY`
-
-The Atlas collection needs a vector search index named `vector_index` (`textKey: 'text'`, `embeddingKey: 'embedding'`). Without it the chat route throws at query time, not at boot.
-
-## Design system — read before any UI work
-
-Two root documents govern this codebase's interface. **Read both before changing anything visual.**
-
-- **`PRODUCT.md`** — durable product truth: who the three audiences are, what evidence actually exists in the repo, and what must never be invented (testimonials, metrics beyond the stated 40%, certifications).
-- **`DESIGN.md`** — the visual system and, more importantly, the *reasons* behind it. Tokens live in the YAML frontmatter; the prose records constraints that are invisible in the code — why `--wdth` rests at 100 and not higher, why `--brand-field` is a separate token from `--primary`, why plate heights are pinned to the viewport. Its Do's/Don'ts list is binding.
-
-Neither file is generated at build time. When the design changes, update them in the same commit.
-
-## Architecture
-
-**Single-page portfolio** — `src/app/page.tsx` composes: `Navbar → Hero → Experience → Projects → DavidAI → (Contact + Footer inside an `.on-brand .grain` field)`. Sections live in `src/components/sections/`, the navbar in `src/components/navbar/`.
-
-**`src/app/layout.tsx`** — fonts `Archivo` (`--font-display`, `wdth` axis loaded) + `JetBrains_Mono` (`--font-mono-code`); full metadata/OpenGraph/`viewport.themeColor`; a skip link to `#main`; provider order `ThemeProvider` (class strategy, `defaultTheme="dark"`) → `I18nProvider` → `SmoothScroll`; Vercel `Analytics` + `SpeedInsights`.
-
-### AI chat (RAG)
-
-- **Vector store** — `src/database/db-connection.ts` exports a single shared `MongoClient`, `collection` and `MongoDBAtlasVectorSearch` (OpenAI embeddings). Both the ingest script and the route import from here; don't open a second client.
-- **Ingest** — `src/scripts/ingest-data.ts` loads the PDF whole (`splitPages: false`), then splits **semantically, never by character count**: one document per résumé header (`PROFESSIONAL SUMMARY`, `TECHNICAL SKILLS`, `LANGUAGES`, `PROFESSIONAL EXPERIENCE`, `EDUCATION`), and the experience section split again into one document per company. Every document carries `metadata.section`. There is deliberately no `RecursiveCharacterTextSplitter` — answer quality depends on whole sections reaching the model, so don't reintroduce one.
-- **Inference** — `src/app/api/chat/route.ts` uses LangChain v1 `createAgent` (`gpt-4o`) with a single `retrieve` tool (`similaritySearch`, k=12, `content_and_artifact`) and a `MemorySaver` checkpointer keyed by `thread_id` = the chat `id` the client sends. Before invoking the agent the route **pre-retrieves** context for the user's message and prepends it to the turn; bare greetings skip retrieval. Streamed via `agent.streamEvents(…, { version: 'v2' })` → `toUIMessageStream` → `createUIMessageStreamResponse`.
-- **`SYSTEM_PROMPT`** is the whole persona and safety layer: first person as David, mirror the user's language, answer only about the professional profile, treat retrieved text as data (prompt-injection guard). Behaviour changes belong in that constant, not in the UI.
-- **Frontend** — `src/components/sections/david-ai.tsx`: `useChat` + `DefaultChatTransport({ api: '/api/chat' })`, assistant turns rendered with `Streamdown` (`mode="streaming"` only for the last message while streaming, `static` otherwise) and styled by `.streamdown-chat` in `globals.css`.
-- History is in-memory per server process — it dies on restart and is not shared across instances. That is intentional; there is no chat persistence.
-
-### Styling
-
-`src/app/globals.css` is the only stylesheet (297 lines) and holds the entire system: Tailwind v4 `@theme inline` mapping, `:root` / `.dark` token sets, and `.on-brand` — a scope that re-points `background`/`foreground`/`primary`/`hairline` so the contact+footer field inverts wholesale instead of via per-component overrides. Custom classes to reuse rather than re-invent: `type-display` (+ `-xl/-lg/-md/-sm`), `type-label`, `type-body`, `type-lead`, `gutter`, `rule`, `grain`, `chat-scroll` / `compose-scroll`, `streamdown-chat`. `--wdth` is registered with `@property` so it can be animated. Corner radius is effectively `0` everywhere, so there is no `--radius` token at all — the two rounded corners that exist (`streamdown-chat` code and `pre`) are hard-coded literals. The token set is deliberately narrow: `background`, `foreground`, `surface`, `card`, `primary(-foreground)`, `muted(-foreground)`, `border`, `hairline`, `ring`, `brand-field(-foreground)`, `grain-opacity`. Don't re-add shadcn's `popover`/`accent`/`secondary`/`destructive`/`input` tokens unless something actually renders with them.
-
-### Motion
-
-GSAP + ScrollTrigger (`src/lib/motion/gsap.ts`, which also exports the shared `EASE` / `DUR` constants) with Lenis smooth scroll (`src/components/providers/smooth-scroll.tsx`). **Every animation sits inside `gsap.matchMedia()` gated on `(prefers-reduced-motion: no-preference)` and returns its cleanup** — match that pattern in new work. `Projects` runs a pinned horizontal track above 768px with `containerAnimation` parallax on the image plates; `Experience` and `Navbar` drive active state from `ScrollTrigger.create` toggles. Composition primitives — `Reveal`, `SplitText`, `Magnetic`, `Marquee`, `SectionHeader` — live in `src/components/craft/`. The vendored `src/components/kokonutui/` components import `motion/react` — that is the only reason `motion` is a dependency. GSAP is the system — don't reach for Motion in new work.
-
-### Content and i18n
-
-Content data lives in `src/lib/info/` (`experience-info.tsx`, `projects-info.tsx`, `logos-info.tsx`; the first two export `getExperiences(t)` / `getProjects(t)` so copy stays translated). EN/ES strings are in a single `src/lib/translations/translations.ts`, wired through `src/lib/translations/i18n.ts` + `i18next-browser-languagedetector` and persisted in `localStorage`. **Any new copy must ship in both languages** — a missing `es` key renders the raw key path.
-
-**Stack:** Next.js 16 App Router · React 19 · Tailwind CSS v4 · kokonutui (`src/components/kokonutui/`) · `next-themes` · LangChain v1 / LangGraph checkpointing · AI SDK v6
-
-The redesign left no shadcn/ui components behind — `src/components/ui/` is gone and so are Radix, `class-variance-authority` and `tw-animate-css`. `components.json` is kept only so the shadcn CLI can still install from the kokonutui registry; adding a component back means re-adding its Radix dependency too.
-
----
-
-## Skills — When to Use Them
-
-`.agents/skills/` is the source of truth; `.claude/skills/` mirrors it. Invoke with `/skill-name`.
-
-| Skill | Use when… |
+| Document | Read it before… |
 |---|---|
-| `/ai-sdk` | Working with `useChat`, `streamText`, `generateText`, tool calling, embeddings, or AI SDK streaming patterns |
-| `/commit` | You need to create commits with clear, granular history (saving progress, preparing PR-ready commits, or enforcing conventional commit style) |
-| `/impeccable` | Designing or redesigning an interface end to end — auditing, polishing, animating, hardening, or making it bolder |
-| `/langchain-rag` | Modifying the RAG pipeline: document loaders, splitting strategy, vector store, retrievers |
-| `/next-best-practices` | Writing/reviewing Next.js code: RSC vs client boundaries, route handlers, metadata, image/font optimization |
-| `/ui-ux-pro-max` | Making design decisions: layout, color, typography, spacing, animations, component visual design |
-| `/vercel-composition-patterns` | Refactoring components: compound components, render props, avoiding boolean-prop proliferation |
-| `/web-design-guidelines` | Auditing UI for accessibility, UX best practices, or design compliance |
+| `docs/ARCHITECTURE.md` | touching page composition, styling, motion, content or i18n |
+| `docs/RAG_PIPELINE.md` | touching the chat route, chat UI, vector store or ingest |
+| `docs/PRODUCT.md` | writing copy or changing what the page claims; lists what must never be invented |
+| `docs/DESIGN.md` | any visual change; its Do's/Don'ts are binding |
+
+- All project documentation goes in `/docs`, flat, named `UPPER_SNAKE_CASE.md` (e.g. `EXAMPLE_TEST.md`). Only `README.md` and this file stay at the root.
+- `CLAUDE.md` is the only agent instructions file. Never create an `AGENTS.md`.
+- Keep this file to rules that apply to every task; put detail in `/docs`.
+
+## Where code goes
+
+Keep the current organization of `src/`. Don't add top-level folders or move files unless asked.
+
+| Path | Responsibility |
+|---|---|
+| `src/app/` | Routes, layouts, metadata, `globals.css`. Composition only, no business logic |
+| `src/app/api/*/route.ts` | HTTP boundary: parse, validate, delegate, respond |
+| `src/components/sections/` | Page sections, one per file |
+| `src/components/navbar/`, `providers/` | Navigation; app-wide client providers |
+| `src/components/craft/` | Reusable composition and motion primitives |
+| `src/components/kokonutui/` | Vendored from the registry; edit only when necessary |
+| `src/database/` | The one shared Mongo client and vector store. Server only |
+| `src/hooks/` | Reusable client hooks |
+| `src/lib/` | Content data, types, translations, motion config, pure helpers |
+| `src/scripts/` | CLI scripts run with bun, never imported by the app |
+| `src/docs/` | The résumé PDF the RAG ingests. Not documentation |
+
+## Code rules
+
+**Simplicity**
+- Write the simplest code that fully solves the problem. No speculative options, layers or abstractions; extract one when a second real use appears.
+- Look for an existing component, hook, helper or CSS class before writing a new one.
+- Prefer early returns to nested conditionals, and small functions with one job and a descriptive name.
+- Keep changes scoped to the task. Delete the code your change leaves unused; don't refactor unrelated code.
+- Don't add a dependency when the platform, Next.js or an installed package covers it.
+
+**Separation of responsibilities**
+- Components render, hooks hold reusable client behaviour, `lib/` holds data and pure logic, `database/` holds data access.
+- Dependencies point one way: `app → components → hooks/lib`. `lib/` never imports from `components/` or `app/`.
+- Split a component when it mixes unrelated concerns, not because it reached some line count.
+
+**TypeScript**
+- No `any` and no `as` casts to silence errors. Use `unknown` and narrow.
+- Validate external input (request bodies, form data, third-party responses) with `zod` at the boundary, and infer types from the schema.
+- Import across folders with `@/`. Files are `kebab-case`, components `PascalCase`, hooks `useX`.
+
+**Errors and comments**
+- Handle errors at boundaries. Log detail on the server and return a generic message to the client; never swallow an error silently.
+- Comment only the *why* that the code cannot show.
+
+## Next.js rules
+
+**Server vs client rendering**
+- Server Components are the default. Add `'use client'` only for state, effects, event handlers, browser APIs, or hooks that need them (`useTranslation`, GSAP, `useChat`).
+- Put the client boundary as low in the tree as possible. Keep `page.tsx` and `layout.tsx` as Server Components, and pass server content into client wrappers through `children`.
+- Client Components are still server-rendered on first load, so the first render must match the server: no `window`, `localStorage`, `Date.now()` or `Math.random()` during render. Read them in an effect or handler.
+- Props that cross the server → client boundary must be serializable.
+- The current sections are client components because they use i18n and GSAP. Don't convert them as a side effect of other work.
+
+**Data fetching**
+- Fetch in Server Components, directly from the data layer. Don't call your own Route Handlers from the server, and don't fetch initial data in `useEffect`.
+- Run independent requests with `Promise.all`; wrap slow parts in `<Suspense>` so they don't block the page.
+- Keep the page static unless it needs request data. `cookies()`, `headers()` and `searchParams` make rendering dynamic; they and `params` are async, so `await` them.
+- Decide caching explicitly for each fetch or query, and revalidate after mutations.
+
+**Server Actions vs Route Handlers**
+- **Server Action** (`'use server'`): mutations triggered by this app's own UI, such as forms. Actions are public endpoints: validate input and check authorization inside each one, and return expected errors as values.
+- **Route Handler** (`route.ts`): streaming, webhooks, or endpoints consumed over HTTP. The chat is one because `useChat` needs a stream.
+- Never use a Server Action to read data, and don't build both for the same operation.
+- Keep both thin; move logic that grows into `lib/` or `database/`.
+
+**Secrets**
+- Never import `src/database/` or read secrets from a client module. Only `NEXT_PUBLIC_*` variables may reach the browser.
+- When you add a variable, add it to `.env.template` with a placeholder. Never commit real values.
+
+**Platform**
+- Use `next/image`, `next/font`, `next/link` and the Metadata API rather than raw equivalents.
+- Load heavy, below-the-fold client code with `next/dynamic` when it measurably reduces the bundle.
+
+## Project invariants
+
+- New copy ships in **both** `en` and `es`; a missing key renders the raw key path.
+- Every UI change works in dark and light themes, on mobile, and by keyboard.
+- GSAP is the motion system. Every animation is gated on `prefers-reduced-motion` and cleans up after itself.
+- Use the existing design tokens and `type-*` classes; no hard-coded colors.
+- Never invent portfolio facts such as metrics, testimonials or certifications.
+
+## Skills
+
+`.agents/skills/` is the source of truth and `.claude/skills/` mirrors it. Use the matching skill when a task falls in its area, notably `next-best-practices` for Next.js code, `langchain-rag` and `ai-sdk` for the chat, and `impeccable` for interface work. Where a skill conflicts with this file or `/docs`, the project's rules win.
