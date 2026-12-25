@@ -61,6 +61,7 @@ export const TECH = {
   nextjs: { name: 'Next.js', icon: SiNextdotjs },
   nodejs: { name: 'Node.js', icon: SiNodedotjs },
   openai: { name: 'OpenAI', icon: BsOpenai },
+  pinecone: { name: 'Pinecone', icon: FaDatabase },
   postgresql: { name: 'PostgreSQL', icon: SiPostgresql },
   prisma: { name: 'Prisma', icon: SiPrisma },
   python: { name: 'Python', icon: SiPython },

@@ -91,14 +91,15 @@ const ROLES = [
     title: 'fullStackDeveloper',
     current: false,
     techStack: [
-      TECH.nextjs,
+      TECH.typescript,
       TECH.openai,
       TECH.langchain,
-      TECH.typescript,
+      TECH.pinecone,
+      TECH.nextjs,
       TECH.tailwind,
+      TECH.docker,
       TECH.git,
       TECH.github,
-      TECH.docker,
     ],
   },
 ] as const;
