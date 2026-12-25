@@ -111,8 +111,11 @@ export function Navbar() {
   return (
     <div>
       <header className="veiled fixed inset-x-0 top-0 z-50 bg-background pinned:bg-background/70">
-        <div className="gutter flex h-16 items-center justify-between gap-6">
-          <a href="#about-me" className="group flex items-center gap-2.5">
+        <div className="gutter flex h-16 items-center justify-between gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <a
+            href="#about-me"
+            className="group flex items-center gap-2.5 lg:justify-self-start"
+          >
             <span
               className="h-1.5 w-1.5 shrink-0 bg-primary"
               aria-hidden="true"
@@ -155,7 +158,7 @@ export function Navbar() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:justify-self-end">
             <LanguageSwitcher />
             <button
               ref={opener}
