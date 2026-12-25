@@ -81,7 +81,11 @@ src/
 
 Key files: chat API `src/app/api/chat/route.ts` · vector store `src/database/db-connection.ts` · ingest `src/scripts/ingest-data.ts` · design system `src/app/globals.css` · i18n `src/lib/translations/`.
 
-`PRODUCT.md` and `DESIGN.md` at the repo root govern any UI work — read both before changing anything visual.
+Project documentation lives in `docs/`:
+
+- `docs/ARCHITECTURE.md` — page composition, styling, motion, content and i18n
+- `docs/RAG_PIPELINE.md` — ingest, vector store and chat route
+- `docs/PRODUCT.md` and `docs/DESIGN.md` — govern any UI work; read both before changing anything visual
 
 ## Notes
 
