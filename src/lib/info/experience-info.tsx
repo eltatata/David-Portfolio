@@ -13,12 +13,12 @@ import {
   SiGithub,
   SiShadcnui,
   SiNestjs,
-  SiOpenai,
   SiReact,
   SiPython,
   SiFastapi,
   SiDatabricks,
 } from 'react-icons/si';
+import { BsOpenai } from 'react-icons/bs';
 import { FaCode, FaAws } from 'react-icons/fa';
 
 import { VscAzureDevops, VscAzure } from 'react-icons/vsc';
@@ -55,7 +55,7 @@ export const getExperiences = (t: TFunction): Experience[] => [
       { name: 'Node.js', icon: SiNodedotjs },
       { name: 'Python', icon: SiPython },
       { name: 'Azure', icon: VscAzure },
-      { name: 'Azure OpenAI', icon: SiOpenai },
+      { name: 'Azure OpenAI', icon: BsOpenai },
       { name: 'Azure DevOps', icon: VscAzureDevops },
       { name: 'Git', icon: SiGit },
       { name: 'GitHub', icon: SiGithub },
@@ -76,7 +76,7 @@ export const getExperiences = (t: TFunction): Experience[] => [
       { name: 'FastAPI', icon: SiFastapi },
       { name: 'MongoDB', icon: SiMongodb },
       { name: 'Docker', icon: SiDocker },
-      { name: 'Azure OpenAI', icon: SiOpenai },
+      { name: 'Azure OpenAI', icon: BsOpenai },
       { name: 'Azure DevOps', icon: VscAzureDevops },
       { name: 'Git', icon: SiGit },
       { name: 'GitHub', icon: SiGithub },
@@ -130,7 +130,7 @@ export const getExperiences = (t: TFunction): Experience[] => [
     }) as string[],
     techStack: [
       { name: 'Next.js', icon: SiNextdotjs },
-      { name: 'OpenAI', icon: SiOpenai },
+      { name: 'OpenAI', icon: BsOpenai },
       { name: 'LangChain', icon: SiLangchain },
       { name: 'TypeScript', icon: SiTypescript },
       { name: 'Tailwind CSS', icon: SiTailwindcss },
