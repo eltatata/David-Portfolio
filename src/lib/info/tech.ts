@@ -1,5 +1,5 @@
 import { BsOpenai } from 'react-icons/bs';
-import { FaAws, FaCode } from 'react-icons/fa';
+import { FaAws, FaCode, FaDatabase } from 'react-icons/fa';
 import {
   SiApachekafka,
   SiAuth0,
@@ -8,6 +8,7 @@ import {
   SiCloudinary,
   SiDatabricks,
   SiDocker,
+  SiDotnet,
   SiExpress,
   SiFastapi,
   SiGit,
@@ -38,6 +39,7 @@ export const TECH = {
   authjs: { name: 'Auth.js', icon: SiAuth0 },
   aws: { name: 'AWS', icon: FaAws },
   azure: { name: 'Azure', icon: VscAzure },
+  azureDatabricks: { name: 'Azure Databricks', icon: SiDatabricks },
   azureDevops: { name: 'Azure DevOps', icon: VscAzureDevops },
   azureOpenai: { name: 'Azure OpenAI', icon: BsOpenai },
   bun: { name: 'Bun', icon: SiBun },
@@ -45,6 +47,7 @@ export const TECH = {
   cloudinary: { name: 'Cloudinary', icon: SiCloudinary },
   databricks: { name: 'Databricks', icon: SiDatabricks },
   docker: { name: 'Docker', icon: SiDocker },
+  dotnet: { name: '.NET 8', icon: SiDotnet },
   express: { name: 'Express', icon: SiExpress },
   fastapi: { name: 'FastAPI', icon: SiFastapi },
   git: { name: 'Git', icon: SiGit },
@@ -63,6 +66,7 @@ export const TECH = {
   python: { name: 'Python', icon: SiPython },
   react: { name: 'React', icon: SiReact },
   shadcn: { name: 'Shadcn UI', icon: SiShadcnui },
+  sqlServer: { name: 'SQL Server', icon: FaDatabase },
   stripe: { name: 'Stripe', icon: SiStripe },
   swagger: { name: 'Swagger', icon: SiSwagger },
   tailwind: { name: 'Tailwind CSS', icon: SiTailwindcss },
