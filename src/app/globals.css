@@ -18,7 +18,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
-  --color-card: var(--card);
   --color-surface: var(--surface);
 }
 
@@ -26,12 +25,10 @@
   --background: oklch(0 0 0);
   --foreground: oklch(0.955 0.006 150);
   --surface: oklch(0.185 0.014 156);
-  --card: oklch(0.185 0.014 156);
 
   --primary: oklch(0.745 0.165 152);
   --primary-foreground: oklch(0.145 0.02 156);
 
-  --muted: oklch(0.235 0.016 156);
   --muted-foreground: oklch(0.725 0.014 152);
 
   --border: oklch(0.275 0.016 156);
@@ -246,118 +243,6 @@
       visibility: hidden;
     }
   }
-}
-
-@layer utilities {
-  @keyframes dot-cycle {
-    0%,
-    70%,
-    100% {
-      opacity: 0.22;
-    }
-    35% {
-      opacity: 1;
-    }
-  }
-
-  .dot-cycle {
-    animation: dot-cycle 1.4s ease-in-out infinite;
-  }
-
-  @keyframes path-drift {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      transform: translate3d(0, calc(var(--drift) * -1), 0);
-    }
-  }
-
-  .path-drift-slow,
-  .path-drift-fast {
-    will-change: transform;
-    animation: path-drift var(--drift-duration) ease-in-out infinite alternate;
-  }
-
-  .path-drift-slow {
-    --drift: 9px;
-    --drift-duration: 17s;
-  }
-
-  .path-drift-fast {
-    --drift: 5px;
-    --drift-duration: 13s;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .path-drift-slow,
-    .path-drift-fast {
-      will-change: auto;
-      animation: none;
-    }
-  }
-}
-
-.chat-scroll,
-.compose-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent)
-    transparent;
-}
-
-.chat-scroll {
-  overscroll-behavior: contain;
-}
-
-.streamdown-chat {
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-
-.streamdown-chat p {
-  margin: 0.4rem 0;
-}
-
-.streamdown-chat p:first-child {
-  margin-top: 0;
-}
-
-.streamdown-chat p:last-child {
-  margin-bottom: 0;
-}
-
-.streamdown-chat ul,
-.streamdown-chat ol {
-  margin: 0.4rem 0;
-  padding-left: 1.2rem;
-}
-
-.streamdown-chat li {
-  margin: 0.15rem 0;
-}
-
-.streamdown-chat a {
-  color: var(--primary);
-  text-underline-offset: 3px;
-  text-decoration: underline;
-}
-
-.streamdown-chat strong {
-  font-weight: 650;
-}
-
-.streamdown-chat code {
-  font-family: var(--font-mono-code), ui-monospace, monospace;
-  font-size: 0.85em;
-  padding: 0.1rem 0.32rem;
-  border-radius: 3px;
-  background: var(--muted);
-}
-
-.streamdown-chat pre {
-  margin: 0.6rem 0;
-  border-radius: 6px;
-  overflow-x: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
