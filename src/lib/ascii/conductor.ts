@@ -27,6 +27,9 @@ function readTheme(): Theme {
 function fontUrl(family: string): string | null {
   const name = family.split(',')[0].replaceAll('"', '');
   for (const sheet of document.styleSheets) {
+    // The rules of a sheet from another origin, such as the one a browser
+    // translator adds, can't be read.
+    if (sheet.href && new URL(sheet.href).origin !== location.origin) continue;
     for (const rule of sheet.cssRules) {
       if (!(rule instanceof CSSFontFaceRule)) continue;
       const { style } = rule;
@@ -88,6 +91,8 @@ export function conduct(host: HTMLElement) {
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
     if (data.type === 'ready') {
       entrance.start();
+      // Whatever changed while the worker was loading didn't reach it.
+      relayout();
       ready = true;
       return;
     }

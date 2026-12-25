@@ -67,7 +67,7 @@ function loadFont(theme: Theme, url: string | null) {
   return face
     .load()
     .then((loaded) => self.fonts.add(loaded))
-    .catch(() => undefined);
+    .catch((error) => console.warn('Drawing without the page font:', error));
 }
 
 function drawCurtain(progress: number) {
