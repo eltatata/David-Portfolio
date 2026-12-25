@@ -1,19 +1,11 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
-import { Archivo, JetBrains_Mono } from 'next/font/google';
+import { JetBrains_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { ThemeProvider } from '@/components/providers/theme-provider';
 import { I18nProvider } from '@/components/providers/i18n-provider';
 import { SmoothScroll } from '@/components/providers/smooth-scroll';
 import './globals.css';
-
-const archivo = Archivo({
-  variable: '--font-display',
-  subsets: ['latin'],
-  axes: ['wdth'],
-  display: 'swap',
-});
 
 const jetbrainsMono = JetBrains_Mono({
   variable: '--font-mono-code',
@@ -66,10 +58,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f9f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d1310' },
-  ],
+  themeColor: '#000000',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({
@@ -78,29 +68,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${archivo.variable} ${jetbrainsMono.variable} antialiased`}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <I18nProvider>
-            <SmoothScroll />
-            <a
-              href="#main"
-              className="type-label sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
-            >
-              Skip to content
-            </a>
-            {children}
+    <html lang="en">
+      <body className={`${jetbrainsMono.variable} antialiased`}>
+        <I18nProvider>
+          <SmoothScroll />
+          <a
+            href="#main"
+            className="type-label sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
+          >
+            Skip to content
+          </a>
+          {children}
+        </I18nProvider>
+        {/* Their scripts only exist on Vercel; elsewhere they are two 404s. */}
+        {process.env.VERCEL ? (
+          <>
             <Analytics />
             <SpeedInsights />
-          </I18nProvider>
-        </ThemeProvider>
+          </>
+        ) : null}
       </body>
     </html>
   );
