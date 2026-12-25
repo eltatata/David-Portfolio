@@ -2,14 +2,14 @@
 
 # David Tabares Seguro — Portfolio
 
-Single-page portfolio built with Next.js 16 + React 19 on Bun. Monumental variable type, GSAP scroll choreography, and **David AI** — a RAG chatbot trained on my own résumé that answers questions about my experience in the visitor's language.
+Single-page portfolio built with Next.js 16 + React 19 on Bun. A journey travelled by scroll over a living ASCII canvas: Korea, a music studio, physics and code. It also holds **David AI**, a RAG chatbot trained on my own résumé, built but not on show at the moment.
 
 ## Features
 
 - **David AI (RAG)** — LangChain v1 / LangGraph agent (`gpt-4o`) over MongoDB Atlas Vector Search with OpenAI embeddings, streamed into the UI with the AI SDK.
-- **Motion system** — GSAP + ScrollTrigger with Lenis smooth scroll: pinned horizontal projects track, scroll-driven reveals, magnetic hovers. Every animation is gated on `prefers-reduced-motion`.
+- **ASCII engine** — every scene is drawn in characters by a Web Worker on an `OffscreenCanvas`, with no graphics library.
+- **Motion system** — GSAP + ScrollTrigger with Lenis: pinned sections whose text and canvas follow the same reversible timeline. With `prefers-reduced-motion` the page flows and each scene is a still picture.
 - **EN/ES i18n** — i18next with a language switcher. All copy ships in both languages.
-- **Dark / light theme** — `next-themes` over a narrow OKLCH token set, fully resolved in both modes.
 - Vercel Analytics + Speed Insights.
 
 ## Stack
@@ -71,11 +71,12 @@ src/
   app/                 layout, page, globals.css, api/chat/route.ts
   components/
     sections/          hero, experience, projects, david-ai, contact, footer
-    navbar/            navbar, theme toggler, language switcher
-    craft/             Reveal, SplitText, Magnetic, Marquee, SectionHeader
-    providers/         theme, i18n, smooth scroll
+    navbar/            navbar, language switcher
+    craft/             reusable composition and motion pieces
+    ascii/             the canvas and its still pictures
+    providers/         i18n, smooth scroll
   database/            shared Mongo client + vector store
-  lib/                 info (content data), translations, motion/gsap
+  lib/                 info (content data), translations, motion, ascii (engine and scenes)
   scripts/             ingest-data.ts
 ```
 
@@ -89,7 +90,8 @@ Start with the architecture; it links to everything else.
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | System diagram, routes, folder map |
 | [Sections](docs/SECTIONS.md) | What each section shows and how it behaves |
-| [Frontend](docs/FRONTEND.md) | Providers, theme, styling, motion, shared components |
+| [Frontend](docs/FRONTEND.md) | Providers, styling, motion, shared components |
+| [ASCII engine](docs/ASCII_ENGINE.md) | The canvas, the score and the scenes |
 | [Content and i18n](docs/CONTENT_I18N.md) | Changing copy, roles, projects or the CV |
 | [Backend](docs/BACKEND.md) | Chat API, database, environment variables |
 | [RAG pipeline](docs/RAG_PIPELINE.md) | Ingest, retrieval, agent and persona |
