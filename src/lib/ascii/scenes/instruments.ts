@@ -1,6 +1,6 @@
+import { clamp, lerp, ramp, TAU } from '@/lib/math';
 import type { Hue } from '../ink';
 import type { Pen, Point } from '../pen';
-import { clamp, lerp, ramp } from '../score';
 
 /**
  * The studio. Every instrument is drawn in a box of 160 × 110 centred on 0,0
@@ -8,7 +8,6 @@ import { clamp, lerp, ramp } from '../score';
  */
 export type Instrument = (pen: Pen, t: number, u: number) => void;
 
-const TAU = Math.PI * 2;
 const HALF_TURN = Math.PI * 0.75;
 
 function knob(
@@ -37,7 +36,7 @@ const wobble = (t: number, seed: number) =>
   0.5 + 0.4 * Math.sin(t * 0.6 + seed * 2.4);
 
 /** Polyphonic synthesizer: panel of knobs over a keyboard that plays. */
-const synth: Instrument = (pen, t, u) => {
+export const synth: Instrument = (pen, t, u) => {
   const back = -44;
   const panel = 2;
   const front = 46;
@@ -73,7 +72,6 @@ const synth: Instrument = (pen, t, u) => {
     0.9,
     0.8,
   );
-  // Wooden cheeks.
   for (const side of [-1, 1]) {
     pen.fill(
       [
@@ -169,7 +167,7 @@ const synth: Instrument = (pen, t, u) => {
 };
 
 /** Oscilloscope: a sine that folds into a square and then a Lissajous. */
-const oscilloscope: Instrument = (pen, t, u) => {
+export const oscilloscope: Instrument = (pen, t, u) => {
   pen.path(
     (c) => {
       c.moveTo(-44, -48);
@@ -250,7 +248,7 @@ const PATCHES: [number, number, number, number, Hue][] = [
 ];
 
 /** Modular synthesizer: two rows of modules under a tangle of patch cables. */
-const modular: Instrument = (pen, t, u) => {
+export const modular: Instrument = (pen, t, u) => {
   pen.panel(-80, -54, 160, 108, 'amber', 0.75, 0, 2, 1);
   for (let row = 0; row < 2; row++) {
     const y = -50 + row * 51;
@@ -312,7 +310,7 @@ const PATTERNS = [
 ];
 
 /** Drum machine: sixteen pads, a step sequencer and its running light. */
-const drums: Instrument = (pen, t, u) => {
+export const drums: Instrument = (pen, t, u) => {
   pen.panel(-80, -54, 160, 108, 'bone', 0.62, 0, 4, 0.8);
   const step = Math.floor(t * 3 + u * 16) % 16;
 
@@ -370,39 +368,8 @@ const drums: Instrument = (pen, t, u) => {
   }
 };
 
-/** Vocoder: a voice goes into the microphone and comes out as bands. */
-const vocoder: Instrument = (pen, t, u) => {
-  // A small synthesizer whose filter bank shows the voice, over its keys.
-  pen.panel(-24, -40, 104, 88, 'bone', 0.7, 0, 3, 0.7);
-  pen.panel(-18, -34, 92, 38, 'plum', 0.7, 0.05, 0, 0.5);
-  const bands = 13;
-  for (let i = 0; i < bands; i++) {
-    const formant =
-      Math.exp(-(((i - 3 - 2 * Math.sin(t * 1.3 + u * 6)) / 2) ** 2)) +
-      0.8 * Math.exp(-(((i - 9 - 2 * Math.cos(t * 0.9)) / 1.7) ** 2));
-    const h = 3 + 30 * clamp(formant * (0.7 + 0.3 * Math.sin(t * 9 + i)));
-    pen.rect(-15 + i * 6.8, 2 - h, 4.7, h, h > 21 ? 'amber' : 'plum', 0.95);
-  }
-  for (let i = 0; i < 6; i++) {
-    knob(pen, -11 + i * 15.6, 11, 4, wobble(t + u * 5, i), 'green');
-  }
-  const keys = 11;
-  const pressed = Math.floor(t * 2.4 + u * 14) % keys;
-  for (let i = 0; i < keys; i++) {
-    const x = -20 + i * 8.8;
-    const down = i === pressed || i === (pressed + 4) % keys;
-    pen.rect(x, 20, 7.8, 24, down ? 'amber' : 'bone', down ? 1 : 0.7);
-    if (i && ![3, 7, 10].includes(i)) pen.rect(x - 3, 20, 5.4, 13, 'bone', 0);
-  }
-
-  // Sound rings travelling from the capsule to the unit.
-  for (let i = 0; i < 3; i++) {
-    const k = (t * 0.7 + i / 3) % 1;
-    const r = 22 + k * 24;
-    pen.arc(-54, -28, r, r, 'plum', 0.9 * (1 - k), 0.6, -0.75, 0.6);
-  }
-
-  // Microphone on a gooseneck.
+/** A microphone on a gooseneck. */
+function microphone(pen: Pen) {
   pen.path(
     (c) => {
       c.moveTo(-54, -8);
@@ -466,7 +433,39 @@ const vocoder: Instrument = (pen, t, u) => {
     1,
     1,
   );
-  // The lead from the microphone into the rack.
+}
+
+/** Vocoder: a voice goes into the microphone and comes out as bands. */
+export const vocoder: Instrument = (pen, t, u) => {
+  pen.panel(-24, -40, 104, 88, 'bone', 0.7, 0, 3, 0.7);
+  pen.panel(-18, -34, 92, 38, 'plum', 0.7, 0.05, 0, 0.5);
+  const bands = 13;
+  for (let i = 0; i < bands; i++) {
+    const formant =
+      Math.exp(-(((i - 3 - 2 * Math.sin(t * 1.3 + u * 6)) / 2) ** 2)) +
+      0.8 * Math.exp(-(((i - 9 - 2 * Math.cos(t * 0.9)) / 1.7) ** 2));
+    const h = 3 + 30 * clamp(formant * (0.7 + 0.3 * Math.sin(t * 9 + i)));
+    pen.rect(-15 + i * 6.8, 2 - h, 4.7, h, h > 21 ? 'amber' : 'plum', 0.95);
+  }
+  for (let i = 0; i < 6; i++) {
+    knob(pen, -11 + i * 15.6, 11, 4, wobble(t + u * 5, i), 'green');
+  }
+  const keys = 11;
+  const pressed = Math.floor(t * 2.4 + u * 14) % keys;
+  for (let i = 0; i < keys; i++) {
+    const x = -20 + i * 8.8;
+    const down = i === pressed || i === (pressed + 4) % keys;
+    pen.rect(x, 20, 7.8, 24, down ? 'amber' : 'bone', down ? 1 : 0.7);
+    if (i && ![3, 7, 10].includes(i)) pen.rect(x - 3, 20, 5.4, 13, 'bone', 0);
+  }
+
+  for (let i = 0; i < 3; i++) {
+    const k = (t * 0.7 + i / 3) % 1;
+    const r = 22 + k * 24;
+    pen.arc(-54, -28, r, r, 'plum', 0.9 * (1 - k), 0.6, -0.75, 0.6);
+  }
+
+  microphone(pen);
   pen.path(
     (c) => {
       c.moveTo(-46, 46);
@@ -485,7 +484,6 @@ function reel(pen: Pen, x: number, y: number, tape: number, angle: number) {
   pen.arc(x, y, tape, tape, 'amber', 0.8, 0.5);
   for (let i = 0; i < 3; i++) {
     const a = angle + (i * TAU) / 3;
-    // Three windows cut out of the flange.
     pen.path(
       (c) => {
         c.arc(x, y, r * 0.82, a - 0.36, a + 0.36);
@@ -501,7 +499,7 @@ function reel(pen: Pen, x: number, y: number, tape: number, angle: number) {
 }
 
 /** Reel-to-reel tape recorder: where everything played ends up. */
-const recorder: Instrument = (pen, t, u) => {
+export const recorder: Instrument = (pen, t, u) => {
   pen.panel(-80, -56, 160, 112, 'bone', 0.62, 0, 4, 0.8);
   const angle = t * 1.1 + u * 9;
   const wound = clamp(0.25 + u * 0.5);
@@ -546,13 +544,3 @@ const recorder: Instrument = (pen, t, u) => {
     pen.rect(-21 + i * 11, 34, 9, 11, on ? 'vermilion' : 'bone', on ? 1 : 0.5);
   }
 };
-
-/** One per role, in the order of the page. */
-export const INSTRUMENTS: Instrument[] = [
-  synth,
-  oscilloscope,
-  modular,
-  drums,
-  vocoder,
-  recorder,
-];
