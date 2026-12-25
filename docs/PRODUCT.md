@@ -22,7 +22,7 @@ Personal portfolio of David Tabares Seguro, Full Stack Software Engineer / AI En
 
 ## Positioning
 
-The portfolio does not describe an AI engineer — it *is* one. A RAG chatbot ("David AI") trained on David's own résumé answers visitors' questions in their own language, built with LangGraph, OpenAI embeddings, and MongoDB Atlas vector search. A neighboring portfolio can list "LangChain" as a skill; this one lets the visitor use it. The evidence of the claim and the demonstration of the claim are the same artifact.
+The page is itself a piece of work: a journey travelled by scroll over an ASCII canvas whose engine is hand-written, with no graphics library. The engineering claims rest on real employers, and the AI claim on what was built: generative AI features at Microsoft, an OCR pipeline at Tres Pi, the REABOT chatbot and Felipe, a RAG assistant with a live link.
 
 ## Operating Context
 
@@ -35,17 +35,16 @@ The portfolio does not describe an AI engineer — it *is* one. A RAG chatbot ("
 
 **Must keep working — these are not open to redesign:**
 
-- **David AI chat (RAG)** — `src/app/api/chat/route.ts`. Functionality is fixed. It is built but not on show at the moment; see `SHOW_DAVID_AI` in `SECTIONS.md`.
 - **Bilingual EN/ES** — all copy lives in `src/lib/translations/translations.ts`. Any new copy the design needs must ship in both languages.
 
-**Committed dependencies:** GSAP + ScrollTrigger is the motion library; kokonutui is the source of the chat's vendored components (installed through the shadcn CLI registry). Deployed on Vercel with Analytics and Speed Insights.
+**Committed dependencies:** GSAP + ScrollTrigger is the motion library. Deployed on Vercel with Analytics and Speed Insights.
 
 For the stack and file-level architecture, see `docs/ARCHITECTURE.md` — it is the single source and this file does not restate it.
 
 ## Brand Commitments
 
 - **Green is the primary color.** The single binding visual constraint. It survives any redesign.
-- Name: David Tabares Seguro. Handle: `eltatata`. Chat persona: "David AI".
+- Name: David Tabares Seguro. Handle: `eltatata`.
 - Voice is first person, direct, without self-promotional inflation.
 
 ## Evidence on Hand
@@ -55,14 +54,14 @@ All real, all already in the repository — nothing here may be fabricated or em
 - **Six roles**, `src/lib/translations/translations.ts`: Lovelytics (2026/06–present, Software Engineer / App Developer, full-stack apps inside the Databricks environment — Lakebase, Delta Tables, Reporting), Microsoft (2025/08–2026/04, Azure/AI Full Stack), Tres Pi (2025/02–2026/07, Full Stack, working on Stanley Black & Decker platforms), Globant (2024/07–2025/01, NodeJS, IoT platform serving Amazon/Netflix/ByteDance, 40% performance improvement), Ingeniería Contable A²G (2024/03–2024/07), Institución Universitaria Salazar y Herrera (2023/08–2024/01, REABOT chatbot).
 - **Four projects with repos and screenshots** (`public/images/*.webp`): Felipe (RAG assistant), E-commerce microservices, Reume (scheduling), Tasktraker. All but the e-commerce project have a live link.
 - **Tech stack logos** — `src/lib/info/logos-info.tsx`.
-- **CV PDF** — `public/docs/CV David Tabares Seguro 2025-3.pdf`; a separate copy is the RAG corpus (`src/docs/david-resume.pdf`). Neither includes Lovelytics yet (`docs/KNOWN_ISSUES.md`).
+- **CV PDF** — `public/docs/CV David Tabares Seguro 2025-3.pdf`. It does not include Lovelytics yet (`docs/KNOWN_ISSUES.md`).
 - **Contact** — davidtowo75@gmail.com, linkedin.com/in/david-tabares-seguro, github.com/eltatata.
 
 Absent, and not to be invented: testimonials, client quotes, metrics beyond the 40% already stated, salary or rate information, certifications.
 
 ## Product Principles
 
-1. **Demonstrate, don't assert.** The AI chat is the argument for the AI claim; the live projects are the argument for the shipping claim.
+1. **Demonstrate, don't assert.** The live projects are the argument for the shipping claim; the page is the argument for the craft claim.
 2. **Every audience finds its depth.** A recruiter's 40-second scan and a tech lead's interrogation must both succeed on the same page, without a mode switch.
 3. **Real names carry the weight.** Microsoft, Globant, Stanley Black & Decker, Amazon/Netflix/ByteDance are the strongest evidence on the page and must be legible, not decorative.
 4. **Nothing is claimed that the repository cannot back.** The content set is fixed; design changes arrangement and behavior, not facts.
@@ -70,4 +69,4 @@ Absent, and not to be invented: testimonials, client quotes, metrics beyond the 
 
 ## Accessibility & Inclusion
 
-No product-specific standard beyond the baseline: keyboard reachability of every action including the chat, `prefers-reduced-motion` honored across all GSAP work, and WCAG AA contrast for all text over the canvas.
+No product-specific standard beyond the baseline: keyboard reachability of every action, `prefers-reduced-motion` honored across all GSAP work, and WCAG AA contrast for all text over the canvas.
