@@ -15,7 +15,7 @@ Where every word and fact on the page lives, and how to change it. `PRODUCT.md` 
 | Contact channels | `src/components/sections/contact.tsx` |
 | Page title and SEO description (English only) | `src/app/layout.tsx` |
 | Project screenshots | `public/images/*.webp` |
-| Downloadable CV | `public/docs/CV David Tabares Seguro 2025-3.pdf` |
+| Downloadable CV | `public/docs/CV David Tabares Seguro 2027.pdf` |
 
 The `info` files hold structure and icons; the text comes from translations. That is why roles and projects are functions, `getExperiences(t)` and `getProjects(t)`, instead of constants. Technologies are plain constants because brand names aren't translated: add one to `TECH` and refer to it from every list that needs it.
 
@@ -65,4 +65,4 @@ Roles are numbered newest first: `job1` is the most recent.
 
 ### Update the CV
 
-Replace `public/docs/CV David Tabares Seguro 2025-3.pdf`, the file behind the hero's download button. If you rename it, update the `href` in `hero.tsx`.
+Replace `public/docs/CV David Tabares Seguro 2027.pdf`, the file behind the hero's download button. If you rename it, update the `href` in `hero.tsx`.
