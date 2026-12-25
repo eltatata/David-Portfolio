@@ -1,23 +1,15 @@
 'use client';
 
-import React, { useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useGSAP } from '@gsap/react';
-import { gsap, ScrollTrigger } from '@/lib/motion/gsap';
-import { cn } from '@/lib/utils';
+import { gsap, MOTION_OK, ScrollTrigger } from '@/lib/motion/gsap';
 
-interface MarqueeProps {
-  children: ReactNode;
-  className?: string;
-  speed?: number;
-  repeat?: number;
-}
+/** Pixels per second when nobody scrolls. */
+const SPEED = 38;
+const COPIES = 3;
 
-export function Marquee({
-  children,
-  className,
-  speed = 42,
-  repeat = 3,
-}: MarqueeProps) {
+/** Endless band that reacts to the scroll. Hidden from screen readers. */
+export function Marquee({ children }: { children: ReactNode }) {
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
@@ -28,8 +20,8 @@ export function Marquee({
 
       const mm = gsap.matchMedia();
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const segment = el.scrollWidth / repeat;
+      mm.add(MOTION_OK, () => {
+        const segment = el.scrollWidth / COPIES;
         if (!segment) return;
 
         const wrap = gsap.utils.wrap(-segment, 0);
@@ -40,7 +32,7 @@ export function Marquee({
         const tick = (_time: number, delta: number) => {
           const boost = gsap.utils.clamp(-3, 3, scrollBoost);
           offset -=
-            ((speed * (1 + Math.abs(boost))) / 1000) * delta * direction;
+            ((SPEED * (1 + Math.abs(boost))) / 1000) * delta * direction;
           gsap.set(el, { x: wrap(offset) });
           scrollBoost *= 0.92;
         };
@@ -72,12 +64,19 @@ export function Marquee({
   return (
     <div
       ref={viewport}
-      className={cn('relative w-full overflow-clip', className)}
+      className="relative w-full overflow-clip"
       aria-hidden="true"
     >
-      <div ref={track} className="flex w-max will-change-transform">
-        {Array.from({ length: repeat }, (_, i) => (
-          <div key={i} className="flex shrink-0 items-center">
+      <div
+        ref={track}
+        className="flex w-max will-change-transform motion-reduce:w-full"
+      >
+        {Array.from({ length: COPIES }, (_, i) => (
+          <div
+            key={i}
+            // Without motion one copy is enough, wrapped so all of it shows.
+            className="flex shrink-0 items-center motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-4 motion-reduce:not-first:hidden"
+          >
             {children}
           </div>
         ))}

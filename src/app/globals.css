@@ -1,112 +1,60 @@
-@import 'tailwindcss';
+/* Only the code: classes named in docs and skills would end up in the CSS. */
+@import 'tailwindcss' source('..');
 
-@custom-variant dark (&:is(.dark *));
-
-@property --wdth {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 100;
+/* Sections are pinned and travelled by scroll only here; everywhere else the
+   page flows. PINNED in lib/motion/voyage.ts must say the same. */
+@custom-variant pinned {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    @slot;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-display);
-  --font-display: var(--font-display);
-  --font-mono: var(--font-mono-code);
-  --color-border: var(--border);
   --color-hairline: var(--hairline);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
-  --color-card: var(--card);
   --color-surface: var(--surface);
 }
 
 :root {
-  --background: oklch(0.977 0.004 150);
-  --foreground: oklch(0.17 0.012 155);
-  --surface: oklch(0.945 0.006 150);
-
-  --card: oklch(1 0 0);
-
-  --primary: oklch(0.46 0.135 153);
-  --primary-foreground: oklch(0.985 0.005 150);
-
-  --muted: oklch(0.93 0.008 152);
-  --muted-foreground: oklch(0.455 0.014 155);
-
-  --border: oklch(0.875 0.008 152);
-  --hairline: oklch(0.845 0.01 152);
-  --ring: oklch(0.46 0.135 153);
-
-  --brand-field: oklch(0.42 0.125 154);
-  --brand-field-foreground: oklch(0.975 0.008 150);
-
-  --grain-opacity: 0.028;
-}
-
-.dark {
-  --background: oklch(0.145 0.012 156);
+  --background: oklch(0 0 0);
   --foreground: oklch(0.955 0.006 150);
   --surface: oklch(0.185 0.014 156);
-
-  --card: oklch(0.185 0.014 156);
 
   --primary: oklch(0.745 0.165 152);
   --primary-foreground: oklch(0.145 0.02 156);
 
-  --muted: oklch(0.235 0.016 156);
-  --muted-foreground: oklch(0.675 0.014 152);
+  --muted-foreground: oklch(0.725 0.014 152);
 
-  --border: oklch(0.275 0.016 156);
   --hairline: oklch(0.305 0.018 156);
-  --ring: oklch(0.745 0.165 152);
+  --ring: var(--primary);
 
-  --brand-field: oklch(0.345 0.105 155);
-  --brand-field-foreground: oklch(0.96 0.008 150);
-
-  --grain-opacity: 0.045;
-}
-
-.on-brand {
-  --background: var(--brand-field);
-  --foreground: var(--brand-field-foreground);
-  --surface: color-mix(in oklab, var(--brand-field) 86%, black);
-  --muted-foreground: color-mix(
-    in oklab,
-    var(--brand-field-foreground) 84%,
-    var(--brand-field)
-  );
-  --primary: var(--brand-field-foreground);
-  --primary-foreground: var(--brand-field);
-  --border: color-mix(in oklab, var(--brand-field-foreground) 26%, transparent);
-  --hairline: color-mix(in oklab, var(--brand-field-foreground) 32%, transparent);
-  --ring: var(--brand-field-foreground);
-  color: var(--foreground);
-  background-color: var(--background);
+  /* Inks of the ASCII canvas. Green and bone run through every scene; the
+     others belong to a theme: jade and vermilion are dancheong, amber and plum
+     the lights of a synth, amber and ion the disc and the beam of physics. */
+  --tone-bone: oklch(0.93 0.012 130);
+  --tone-green: var(--primary);
+  --tone-jade: oklch(0.6 0.085 178);
+  --tone-vermilion: oklch(0.66 0.19 34);
+  --tone-amber: oklch(0.8 0.145 78);
+  --tone-plum: oklch(0.62 0.19 318);
+  --tone-ion: oklch(0.72 0.11 245);
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
   html {
     -webkit-text-size-adjust: 100%;
-    color-scheme: light;
-    touch-action: manipulation;
-  }
-
-  html.dark {
     color-scheme: dark;
+    touch-action: manipulation;
   }
 
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-mono-code), ui-monospace, monospace;
     font-synthesis-weight: none;
-    text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
 
@@ -121,200 +69,172 @@
     border-radius: 2px;
   }
 
-  time,
-  [data-numeric] {
-    font-variant-numeric: tabular-nums;
+  /* The target of an anchor takes the focus, but it is not a control. */
+  [tabindex='-1']:focus-visible {
+    outline: none;
   }
 }
 
 @layer components {
   .type-display {
-    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
     font-weight: 700;
-    font-variation-settings: 'wdth' var(--wdth, 100);
-    letter-spacing: -0.035em;
-    line-height: 0.9;
+    letter-spacing: -0.055em;
+    line-height: 1;
     text-wrap: balance;
   }
 
   .type-display-xl {
-    font-size: clamp(2.5rem, 8.4vw, 7.75rem);
+    font-size: clamp(2.5rem, 12.2vw, 3.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.065em;
+
+    @media (width >= 48rem) {
+      font-size: clamp(3.5rem, 6.4vw, 8rem);
+    }
   }
 
   .type-display-lg {
-    font-size: clamp(2.25rem, 5.6vw, 4.75rem);
+    font-size: clamp(2.25rem, 5.6vw, 5rem);
   }
 
   .type-display-md {
-    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-    letter-spacing: -0.03em;
-    line-height: 0.95;
-  }
-
-  .type-display-sm {
-    font-size: clamp(1.375rem, 1.9vw, 1.875rem);
-    letter-spacing: -0.025em;
-    line-height: 1.05;
-    text-wrap: balance;
+    font-size: clamp(1.375rem, 2.3vw, 2.5rem);
+    line-height: 1.1;
   }
 
   .type-label {
-    font-family: var(--font-mono-code), ui-monospace, monospace;
-    font-size: 0.6875rem;
-    line-height: 1.2;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+
+    @media (width >= 110rem) {
+      font-size: 0.875rem;
+    }
   }
 
   .type-body {
-    font-size: 1rem;
-    line-height: 1.65;
+    font-size: 0.875rem;
+    line-height: 1.6;
     max-width: 68ch;
-  }
 
-  .type-lead {
-    font-size: clamp(1.0625rem, 1.45vw, 1.3125rem);
-    line-height: 1.55;
-    letter-spacing: -0.011em;
-    max-width: 60ch;
+    @media (width >= 100rem) {
+      font-size: 1rem;
+    }
   }
 
   .gutter {
-    padding-inline: clamp(1.25rem, 5vw, 5.5rem);
+    padding-inline: clamp(1.25rem, 4vw, 5rem);
   }
 
   .rule {
     border-top: 1px solid var(--hairline);
   }
-}
 
-@layer utilities {
-  .grain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: var(--grain-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-    mix-blend-mode: overlay;
-  }
+  /* A section that holds its stage still while the scroll moves the scene.
+     Each one starts where the previous one lets go, so there is no seam. */
+  .journey {
+    position: relative;
+    scroll-margin-top: 4rem;
 
-  @keyframes dot-cycle {
-    0%,
-    70%,
-    100% {
-      opacity: 0.22;
-    }
-    35% {
-      opacity: 1;
+    @variant pinned {
+      height: calc((1 + var(--length)) * 100svh);
+      pointer-events: none;
+      scroll-margin-top: calc(var(--title-at, 0) * -100svh);
+
+      & + & {
+        margin-top: -100svh;
+      }
     }
   }
 
-  .dot-cycle {
-    animation: dot-cycle 1.4s ease-in-out infinite;
+  .stage {
+    position: relative;
+
+    @variant pinned {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
   }
 
-  @keyframes path-drift {
+  .panel {
+    position: relative;
+
+    @variant pinned {
+      position: absolute;
+      opacity: 0;
+    }
+  }
+
+  /* Text that doesn't fit is read as the scroll goes on. */
+  [data-cut] {
+    mask-image: linear-gradient(
+      transparent,
+      black min(0.75rem, var(--shift, 0px)) calc(100% - 1.5rem),
+      transparent
+    );
+  }
+
+  /* The butterfly has the screen to itself. The curtain covers the hero until
+     the wings are drawn; from then on the text is hidden, because they uncover
+     the scene behind it. If the script is late the animations open the page
+     anyway: nobody waits for an entrance. */
+  .curtain {
+    display: none;
+  }
+
+  html:not([data-open]) {
+    & .curtain {
+      @variant pinned {
+        display: block;
+        background: var(--background);
+        animation: curtain-timeout 0s 2.2s forwards;
+      }
+
+      &[data-playing] {
+        background: none;
+        animation: none;
+      }
+    }
+
+    & .veiled {
+      @variant pinned {
+        animation: veil-timeout 2.2s step-end;
+      }
+    }
+
+    &[data-opening] :is(.veiled, .curtained) {
+      @variant pinned {
+        visibility: hidden;
+        animation: none;
+      }
+    }
+  }
+
+  html[data-opening][data-open] :is(.veiled, .curtained) {
+    @variant pinned {
+      animation: unveil 0.45s ease-out;
+    }
+  }
+
+  @keyframes unveil {
     from {
-      transform: translate3d(0, 0, 0);
+      opacity: 0;
     }
+  }
+
+  @keyframes curtain-timeout {
     to {
-      transform: translate3d(0, calc(var(--drift) * -1), 0);
+      visibility: hidden;
     }
   }
 
-  .path-drift-slow,
-  .path-drift-fast {
-    will-change: transform;
-    animation: path-drift var(--drift-duration) ease-in-out infinite alternate;
-  }
-
-  .path-drift-slow {
-    --drift: 9px;
-    --drift-duration: 17s;
-  }
-
-  .path-drift-fast {
-    --drift: 5px;
-    --drift-duration: 13s;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .path-drift-slow,
-    .path-drift-fast {
-      will-change: auto;
-      animation: none;
+  @keyframes veil-timeout {
+    from {
+      visibility: hidden;
     }
   }
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-.chat-scroll,
-.compose-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent)
-    transparent;
-}
-
-.chat-scroll {
-  overscroll-behavior: contain;
-}
-
-.streamdown-chat {
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-
-.streamdown-chat p {
-  margin: 0.4rem 0;
-}
-
-.streamdown-chat p:first-child {
-  margin-top: 0;
-}
-
-.streamdown-chat p:last-child {
-  margin-bottom: 0;
-}
-
-.streamdown-chat ul,
-.streamdown-chat ol {
-  margin: 0.4rem 0;
-  padding-left: 1.2rem;
-}
-
-.streamdown-chat li {
-  margin: 0.15rem 0;
-}
-
-.streamdown-chat a {
-  color: var(--primary);
-  text-underline-offset: 3px;
-  text-decoration: underline;
-}
-
-.streamdown-chat strong {
-  font-weight: 650;
-}
-
-.streamdown-chat code {
-  font-family: var(--font-mono-code), ui-monospace, monospace;
-  font-size: 0.85em;
-  padding: 0.1rem 0.32rem;
-  border-radius: 3px;
-  background: var(--muted);
-}
-
-.streamdown-chat pre {
-  margin: 0.6rem 0;
-  border-radius: 6px;
-  overflow-x: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

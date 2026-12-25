@@ -1,26 +1,21 @@
-import React from 'react';
+import { AsciiStage } from '@/components/ascii/ascii-stage';
 import { Navbar } from '@/components/navbar/navbar';
 import { Hero } from '@/components/sections/hero';
 import { Experience } from '@/components/sections/experience';
 import { Projects } from '@/components/sections/projects';
-import { DavidAI } from '@/components/sections/david-ai';
 import { Contact } from '@/components/sections/contact';
-import { Footer } from '@/components/sections/footer';
 
 export default function Portfolio() {
   return (
     <>
+      <AsciiStage />
       <Navbar />
 
-      <main id="main">
+      <main id="main" className="relative">
         <Hero />
         <Experience />
         <Projects />
-        <DavidAI />
-        <div className="on-brand grain relative">
-          <Contact />
-          <Footer />
-        </div>
+        <Contact />
       </main>
     </>
   );
