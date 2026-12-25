@@ -161,7 +161,7 @@ The hero is the one section not on that rhythm: it is `min-h-[88svh] sm:min-h-[1
 
 Grids are 12-column at `lg` and up, collapsing to single-column below. Two signature compositions:
 
-- **Career index (`Experience`)** — a `lg:sticky` left column carrying all five employers while the right column scrolls their detail. The whole career stays visible while any one role is read. Below `lg` the index is not rendered and each detail block repeats its own company name.
+- **Career index (`Experience`)** — a `lg:sticky` left column carrying all six employers while the right column scrolls their detail. The whole career stays visible while any one role is read. Below `lg` the index is not rendered and each detail block repeats its own company name.
 - **Horizontal run (`Projects`)** — a ScrollTrigger-pinned stage translating a flex track sideways. Plate heights are pinned to the viewport (`md:h-[42svh]`) rather than derived from an aspect ratio, so captions can never push a panel past the stage. Below `768px` no pin is created at all and the panels stack vertically.
 
 ## Elevation & Depth
@@ -213,4 +213,4 @@ kokonutui components live in `src/components/kokonutui/` with upstream attributi
 - Let two timelines write the same property on the same element.
 - Reach for `animate-bounce` or any spring/elastic easing — nothing else on this page springs.
 - Use mono for prose, or an uppercase tracked eyebrow above every section.
-- Add a color outside the green/graphite/bone set. `destructive` exists for errors and is the only exception.
+- Add a color outside the green/graphite/bone set. There is no error color yet; if an error state needs one, add the token in both themes and record it here.

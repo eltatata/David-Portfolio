@@ -29,7 +29,7 @@ The portfolio does not describe an AI engineer — it *is* one. A RAG chatbot ("
 - Single-page site, reached from LinkedIn, GitHub, a CV link, or a recruiter's search.
 - Read on desktop by hiring managers, very often on mobile by recruiters between calls.
 - Visitors arrive with a specific question ("does he know Azure?", "has he shipped GenAI to production?") rather than a desire to browse.
-- Both Spanish and English speakers arrive; language is detected and switchable.
+- Both Spanish and English speakers arrive; the page starts in English and can be switched (detection is a known gap, see `docs/KNOWN_ISSUES.md`).
 
 ## Capabilities and Constraints
 
@@ -54,9 +54,9 @@ For the stack and file-level architecture, see `docs/ARCHITECTURE.md` — it is 
 All real, all already in the repository — nothing here may be fabricated or embellished:
 
 - **Six roles**, `src/lib/translations/translations.ts`: Lovelytics (2026/06–present, Software Engineer / App Developer, full-stack apps inside the Databricks environment — Lakebase, Delta Tables, Reporting), Microsoft (2025/08–2026/04, Azure/AI Full Stack), Tres Pi (2025/02–2026/07, Full Stack, working on Stanley Black & Decker platforms), Globant (2024/07–2025/01, NodeJS, IoT platform serving Amazon/Netflix/ByteDance, 40% performance improvement), Ingeniería Contable A²G (2024/03–2024/07), Institución Universitaria Salazar y Herrera (2023/08–2024/01, REABOT chatbot).
-- **Four projects with live links, repos and screenshots** (`public/images/*.webp`): Felipe (RAG assistant), E-commerce microservices, Reume (scheduling), Tasktraker.
+- **Four projects with repos and screenshots** (`public/images/*.webp`): Felipe (RAG assistant), E-commerce microservices, Reume (scheduling), Tasktraker. All but the e-commerce project have a live link.
 - **Tech stack logos** — `src/lib/info/logos-info.tsx`.
-- **CV PDF** — `public/docs/CV David Tabares Seguro 2025-3.pdf`; the same résumé is the RAG corpus (`src/docs/david-resume.pdf`).
+- **CV PDF** — `public/docs/CV David Tabares Seguro 2025-3.pdf`; a separate copy is the RAG corpus (`src/docs/david-resume.pdf`). Neither includes Lovelytics yet (`docs/KNOWN_ISSUES.md`).
 - **Contact** — davidtowo75@gmail.com, linkedin.com/in/david-tabares-seguro, github.com/eltatata.
 
 Absent, and not to be invented: testimonials, client quotes, metrics beyond the 40% already stated, salary or rate information, certifications.
