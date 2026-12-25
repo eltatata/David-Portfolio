@@ -1,53 +1,105 @@
 # Architecture
 
-How the portfolio is put together. For the chat, see `RAG_PIPELINE.md`; for the visual system and the reasons behind it, see `DESIGN.md`.
+The map of the whole portfolio: what the pieces are, how they connect and where each one is documented. Start here.
+
+## In one paragraph
+
+One statically prerendered page plus one streaming endpoint. The page is a stack of client-rendered sections with bilingual copy and GSAP motion. The endpoint, `/api/chat`, runs a LangChain agent that answers as David using the résumé stored as vectors in MongoDB Atlas. There is no CMS, no authentication, no user data and no other backend.
+
+## System overview
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    Page["Page: navbar + 6 sections"]
+    Chat["David AI section<br/>useChat"]
+  end
+  subgraph Vercel["Next.js on Vercel"]
+    Static["/ (static)"]
+    Route["/api/chat (dynamic)<br/>LangChain agent"]
+  end
+  subgraph External
+    Atlas[("MongoDB Atlas<br/>vector_index")]
+    OpenAI["OpenAI<br/>gpt-4o + embeddings"]
+  end
+  PDF["src/docs/david-resume.pdf"] -- "bun run ingest (manual)" --> Atlas
+  Static --> Page
+  Chat -- "POST messages" --> Route
+  Route -- "UI message stream (SSE)" --> Chat
+  Route -- "similarity search" --> Atlas
+  Route -- "embed query, generate" --> OpenAI
+```
+
+The ingest also calls OpenAI to embed the résumé.
+
+## Routes
+
+| Route | Rendering | Source |
+|---|---|---|
+| `/` | Static, prerendered at build | `src/app/page.tsx` |
+| `/api/chat` | Dynamic, `POST` only | `src/app/api/chat/route.ts` |
+
+There are no Server Actions, middleware or dynamic segments.
 
 ## Page composition
 
-`src/app/page.tsx` composes a single page: `Navbar → Hero → Experience → Projects → DavidAI → (Contact + Footer inside an .on-brand .grain field)`. Sections live in `src/components/sections/`, the navbar in `src/components/navbar/`.
+`src/app/page.tsx` renders `Navbar`, then `<main id="main">` with `Hero → Experience → Projects → DavidAI → (Contact + Footer)`. The last two share one `.on-brand .grain` wrapper, so they read as a single emerald field.
 
-`src/app/layout.tsx` holds:
+`src/app/layout.tsx` wraps the page:
 
-- Fonts: `Archivo` (`--font-display`, `wdth` axis loaded) and `JetBrains_Mono` (`--font-mono-code`).
-- Metadata, OpenGraph and `viewport.themeColor`.
-- A skip link to `#main`.
-- Providers, in order: `ThemeProvider` (class strategy, `defaultTheme="dark"`) → `I18nProvider`, which wraps `SmoothScroll` and the page.
-- Vercel `Analytics` and `SpeedInsights`.
+```
+<html lang="en">
+  ThemeProvider            next-themes, class strategy, dark by default
+    I18nProvider           importing it initialises i18next
+      SmoothScroll         Lenis + ScrollTrigger; renders nothing
+      skip link → #main
+      {children}
+      Analytics, SpeedInsights
+```
 
-## Rendering
+It also owns the two fonts, the metadata (title, description, OpenGraph, Twitter) and `viewport.themeColor`.
 
-`layout.tsx` and `page.tsx` are Server Components. The sections, navbar and `craft/` primitives are Client Components because they rely on `useTranslation`, GSAP or browser state; Next.js still server-renders their initial HTML. The only server endpoint is the streaming Route Handler at `src/app/api/chat/route.ts`. There are no Server Actions.
+## Server and client boundary
 
-## Styling
+`layout.tsx` and `page.tsx` are Server Components. Everything they render from `src/components/` is a Client Component, because it needs `useTranslation`, GSAP or browser state. Next.js still server-renders the initial HTML, always in English.
 
-`src/app/globals.css` is the only stylesheet and holds the entire system:
+`src/database/` is server only. It is imported by the chat route and the ingest script, and by nothing else.
 
-- The Tailwind v4 `@theme inline` mapping and the `:root` / `.dark` token sets.
-- `.on-brand`, a scope that re-points `background`/`foreground`/`primary`/`hairline` so the contact and footer field inverts wholesale instead of through per-component overrides.
-- Classes to reuse rather than re-invent: `type-display` (+ `-xl/-lg/-md/-sm`), `type-label`, `type-body`, `type-lead`, `gutter`, `rule`, `grain`, `chat-scroll` / `compose-scroll`, `streamdown-chat`.
-- `--wdth`, registered with `@property` so it can be animated.
+## Folder map
 
-Corner radius is effectively `0` everywhere, so there is no `--radius` token. The two rounded corners that exist (`streamdown-chat` code and `pre`) are hard-coded literals.
+| Path | Contents | Documented in |
+|---|---|---|
+| `src/app/` | Layout, page, `globals.css`, `api/chat/route.ts` | This file, `BACKEND.md` |
+| `src/components/sections/` | `hero`, `experience`, `projects`, `david-ai`, `contact`, `footer` | `SECTIONS.md` |
+| `src/components/navbar/` | `navbar`, `language-switcher`, `animated-theme-toggler` | `FRONTEND.md` |
+| `src/components/providers/` | Theme, i18n, smooth scroll | `FRONTEND.md` |
+| `src/components/craft/` | `Reveal`, `SplitText`, `Magnetic`, `Marquee`, `SectionHeader` | `FRONTEND.md` |
+| `src/components/kokonutui/` | Vendored `background-paths`, `ai-text-loading`, `sliced-text` | `FRONTEND.md` |
+| `src/hooks/` | `use-auto-resize-textarea` (chat composer) | `FRONTEND.md` |
+| `src/lib/info/` | Experience, projects and logo data | `CONTENT_I18N.md` |
+| `src/lib/translations/` | i18next setup and all EN/ES copy | `CONTENT_I18N.md` |
+| `src/lib/motion/gsap.ts` | GSAP registration, `EASE`, `DUR` | `FRONTEND.md` |
+| `src/lib/interfaces.ts`, `utils.ts` | `Experience`, `Project`, `TechStack` types; `cn()` | `CONTENT_I18N.md`, `FRONTEND.md` |
+| `src/database/` | Shared Mongo client and vector store | `BACKEND.md` |
+| `src/scripts/` | `ingest-data.ts` | `RAG_PIPELINE.md` |
+| `src/docs/` | The résumé PDF the RAG ingests; not documentation | `RAG_PIPELINE.md` |
+| `public/` | Project images, README preview, downloadable CV | `CONTENT_I18N.md` |
 
-The token set is deliberately narrow: `background`, `foreground`, `surface`, `card`, `primary(-foreground)`, `muted(-foreground)`, `border`, `hairline`, `ring`, `brand-field(-foreground)`, `grain-opacity`. Don't re-add shadcn's `popover`/`accent`/`secondary`/`destructive`/`input` tokens unless something actually renders with them.
+Imports point one way: `app → components → hooks / lib`, and `app/api → database`.
 
-## Motion
+## Documentation map
 
-GSAP + ScrollTrigger (`src/lib/motion/gsap.ts`, which also exports the shared `EASE` / `DUR` constants) with Lenis smooth scroll (`src/components/providers/smooth-scroll.tsx`).
+| Question | Document |
+|---|---|
+| What does each section show, and how does it behave? | `SECTIONS.md` |
+| How do providers, styling, motion and shared components work? | `FRONTEND.md` |
+| How do I change copy, a job, a project or the CV? | `CONTENT_I18N.md` |
+| What is the API contract, and how does it fail? | `BACKEND.md` |
+| How does the AI answer, and how do I re-ingest the résumé? | `RAG_PIPELINE.md` |
+| Why is this package here, and can I upgrade or remove it? | `DEPENDENCIES.md` |
+| How do I set up, verify, deploy or troubleshoot? | `DEVELOPMENT.md` |
+| What is already known to be broken or missing? | `KNOWN_ISSUES.md` |
+| What may the page claim? | `PRODUCT.md` |
+| What must it look like? | `DESIGN.md` |
 
-**Every animation sits inside `gsap.matchMedia()` gated on `(prefers-reduced-motion: no-preference)` and returns its cleanup.** Match that pattern in new work.
-
-- `Projects` runs a pinned horizontal track above 768px with `containerAnimation` parallax on the image plates.
-- `Experience` and `Navbar` drive active state from `ScrollTrigger.create` toggles.
-- Composition primitives (`Reveal`, `SplitText`, `Magnetic`, `Marquee`, `SectionHeader`) live in `src/components/craft/`.
-- The vendored `src/components/kokonutui/` components import `motion/react`, which is the only reason `motion` is a dependency. Don't reach for Motion in new work.
-
-## Content and i18n
-
-Content data lives in `src/lib/info/` (`experience-info.tsx`, `projects-info.tsx`, `logos-info.tsx`). The first two export `getExperiences(t)` / `getProjects(t)` so copy stays translated.
-
-EN/ES strings are in a single `src/lib/translations/translations.ts`, wired through `src/lib/translations/i18n.ts` + `i18next-browser-languagedetector` and persisted in `localStorage`. Any new copy must ship in both languages: a missing `es` key renders the raw key path.
-
-## Component sources
-
-The redesign left no shadcn/ui components behind: `src/components/ui/` is gone and so are Radix, `class-variance-authority` and `tw-animate-css`. `components.json` is kept only so the shadcn CLI can still install from the kokonutui registry; adding a shadcn component back means re-adding its Radix dependency too.
+Each fact lives in one document and the others link to it. Keep it that way when you edit them.
