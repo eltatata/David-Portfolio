@@ -14,11 +14,6 @@
       "source": "pbakaus/impeccable",
       "sourceType": "github"
     },
-    "next-best-practices": {
-      "computedHash": "9ea546a01ce0f1e93a6d3895b8f1d81177ec08257457d6a3848060b50b203191",
-      "source": "vercel-labs/next-skills",
-      "sourceType": "github"
-    },
     "ui-ux-pro-max": {
       "commit": "b3e87f8afed9e67261a0b35991abff1385977e13",
       "computedHash": "b36b619d5c1c8f445a7b82d76871a673e8a7062810d75e750583d2bae9c08b38",
