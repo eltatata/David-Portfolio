@@ -17,5 +17,6 @@ export const logosInfo: Tech[] = [
   TECH.aws,
   TECH.vercel,
   TECH.langchain,
+  TECH.databricks,
   TECH.jest,
 ];
