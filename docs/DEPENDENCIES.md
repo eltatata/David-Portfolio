@@ -8,9 +8,9 @@ Use **bun** for everything: `bun add`, `bun remove`, `bun install`.
 
 | Package | Version | Role |
 |---|---|---|
-| `next` | 16.2.2 (pinned) | App Router, build, fonts, images, metadata |
-| `react`, `react-dom` | 19.2.4 (pinned) | UI; the theme toggle uses `flushSync` |
-| `typescript` | 5.9.3 | Strict type checking, run by the build |
+| `next` | 16.5.3 (pinned) | App Router, build, fonts, images, metadata |
+| `react`, `react-dom` | 19.3.1 (pinned) | UI; the theme toggle uses `flushSync` |
+| `typescript` | 6.0.3 | Strict type checking, run by the build |
 
 ## AI and data
 
@@ -34,20 +34,20 @@ Use **bun** for everything: `bun add`, `bun remove`, `bun install`.
 
 | Package | Version | Role | Used in |
 |---|---|---|---|
-| `tailwindcss`, `@tailwindcss/postcss` | 4.2.2 | Styling; configured in CSS | `globals.css`, PostCSS |
-| `gsap`, `@gsap/react` | 3.15.0, 2.1.2 | Animation, `ScrollTrigger`, `useGSAP` | Sections, navbar, craft |
-| `lenis` | 1.3.25 | Smooth scroll | `SmoothScroll` |
-| `motion` | 12.42.2 | Vendored components only | `AITextLoading`, `SlicedText` |
+| `tailwindcss`, `@tailwindcss/postcss` | 4.3.5 | Styling; configured in CSS | `globals.css`, PostCSS |
+| `gsap`, `@gsap/react` | 3.15.1, 2.1.2 | Animation, `ScrollTrigger`, `useGSAP` | Sections, navbar, craft |
+| `lenis` | 1.3.32 | Smooth scroll | `SmoothScroll` |
+| `motion` | 15.0.3 | Vendored components only | `AITextLoading`, `SlicedText` |
 | `next-themes` | 0.4.6 | Dark and light theme | Provider, toggle |
-| `i18next`, `react-i18next` | 26.0.3, 17.0.2 | Translations | Everything with copy |
-| `i18next-browser-languagedetector` | 8.2.1 | Stores the language; detection is currently off | `i18n.ts` |
-| `lucide-react` | 1.7.0 | Interface icons | Sections, navbar |
-| `react-icons` | 5.6.0 | Brand and technology icons | Sections, `lib/info` |
-| `clsx`, `tailwind-merge` | 2.1.1, 3.5.0 | The `cn()` helper | `lib/utils.ts` |
+| `i18next`, `react-i18next` | 27.2.16, 18.0.4 | Translations | Everything with copy |
+| `i18next-browser-languagedetector` | 8.3.2 | Stores the language; detection is currently off | `i18n.ts` |
+| `lucide-react` | 1.96.0 | Interface icons | Sections, navbar |
+| `react-icons` | 5.7.0 | Brand and technology icons | Sections, `lib/info` |
+| `clsx`, `tailwind-merge` | 2.1.1, 3.7.3 | The `cn()` helper | `lib/utils.ts` |
 
 ## Monitoring
 
-`@vercel/analytics` (1.6.1) and `@vercel/speed-insights` (1.3.1) are mounted in `layout.tsx`. Their scripts exist only on Vercel, so a local production server logs two harmless 404s.
+`@vercel/analytics` (2.0.1) and `@vercel/speed-insights` (2.1.1) are mounted in `layout.tsx`. Their scripts exist only on Vercel, so a local production server logs two harmless 404s.
 
 ## Tooling
 
@@ -67,6 +67,13 @@ The three Prettier packages are listed under `dependencies` but are only needed 
 - **AI SDK packages move together.** `ai`, `@ai-sdk/react` and `@ai-sdk/langchain` share the stream format.
 - **`@langchain/openai` sets the default embedding model.** If it changes, stored vectors stop matching and need a re-ingest. See `RAG_PIPELINE.md`.
 - **`next` and `eslint-config-next`** are pinned to the same version.
+- **TypeScript stays on 6.0.** The app builds with 7, but `typescript-eslint` 8.77 refuses to load with it, so `bun lint` stops working.
+- **ESLint is on v10,** with `@eslint/js` on the same major. `eslint-plugin-react` 7.37.5 declares support only up to v9, but its rules work here; ignore the peer warning.
+- **`i18next` and `react-i18next` move together.** `react-i18next` 18 requires `i18next` 27, and both ask for Node.js 22 or later.
+- **`@types/node` follows the Node.js version in use** (26), not the newest release. Vercel sets its own Node.js version, so check it there too.
+- **`react-icons` drops brand icons in minor versions.** 5.7 removed `SiOpenai`; the page uses `BsOpenai`, which has the same drawing. The build fails on a missing icon, but a redrawn one goes unnoticed.
+- **Next.js can write an `AGENTS.md` during `next dev`.** `agentRules` and `experimental.agentUpgrade` are off in `next.config.ts` to prevent it.
+- **Known vulnerabilities:** run `bun audit`. In December 2026 every remaining advisory came from the "AI and data" packages, which are upgraded separately. The command groups paths by package name, so it also lists tools that already use a patched copy.
 
 ## Not used
 
