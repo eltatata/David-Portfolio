@@ -1,5 +1,6 @@
 import type { QuietArea } from '@/lib/ascii/engine';
-import { clamp, presence, ramp } from '@/lib/ascii/score';
+import { presence } from '@/lib/ascii/score';
+import { clamp, ramp } from '@/lib/math';
 import { voyage } from '@/lib/motion/voyage';
 
 /** How calm the canvas gets under text: 1 would erase it. */
@@ -34,13 +35,14 @@ interface Panel {
 
 export interface Cue {
   camera: number;
-  title: number;
-  /** Progress around each stop, from 0 to 1. */
-  progress: (stop: number) => number;
+  /** Opacity of the section title. */
+  title?: number;
+  /** Progress around each stop, from 0 to 1. Complete unless it is given. */
+  progress?: (stop: number) => number;
   /** Transform of a panel at a distance from the camera, in stops. */
   travel: (distance: number) => string;
   /** Opacity of whatever stays on stage for the whole journey. */
-  frame: number;
+  frame?: number;
 }
 
 const setShown = (element: HTMLElement, shown: number) => {
@@ -56,7 +58,7 @@ const setShown = (element: HTMLElement, shown: number) => {
 export class Cast {
   private panels: Panel[] = [];
   private title: Panel | null = null;
-  private frames: Panel[] = [];
+  private frame: Panel | null = null;
 
   constructor(
     private readonly root: HTMLElement,
@@ -67,10 +69,11 @@ export class Cast {
     const find = (selector: string) => [
       ...this.root.querySelectorAll<HTMLElement>(selector),
     ];
-    this.frames = find('[data-frame]').map((el) => this.read(el));
-    this.panels = find('[data-panel]').map((el) => this.read(el));
+    const [frame] = find('[data-frame]');
     const [title] = find('[data-title]');
+    this.frame = frame ? this.read(frame) : null;
     this.title = title ? this.read(title) : null;
+    this.panels = find('[data-panel]').map((el) => this.read(el));
   }
 
   private read(element: HTMLElement): Panel {
@@ -98,20 +101,11 @@ export class Cast {
     };
   }
 
-  place({ camera, title, progress, travel, frame }: Cue) {
+  place({ camera, travel, title = 0, frame = 0, progress = () => 1 }: Cue) {
     const compact = window.innerWidth < 1024;
 
-    if (this.title && this.title.shown !== title) {
-      this.title.shown = title;
-      setShown(this.title.element, title);
-      this.hush('title', this.title, title);
-    }
-    this.frames.forEach((panel, i) => {
-      if (panel.shown === frame) return;
-      panel.shown = frame;
-      setShown(panel.element, frame);
-      this.hush(`frame-${i}`, panel, frame);
-    });
+    this.fade('title', this.title, title);
+    this.fade('frame', this.frame, frame);
 
     this.panels.forEach((panel, i) => {
       const shown = presence(camera, i);
@@ -137,6 +131,13 @@ export class Cast {
     });
   }
 
+  private fade(id: string, panel: Panel | null, shown: number) {
+    if (!panel || panel.shown === shown) return;
+    panel.shown = shown;
+    setShown(panel.element, shown);
+    this.hush(id, panel, shown);
+  }
+
   private hush(id: string, panel: Panel, shown: number, late = shown) {
     const { areas, lateArea } = panel;
     areas.forEach((box, i) => this.calm(`${id}-${i}`, box, shown));
@@ -154,14 +155,19 @@ export class Cast {
     else voyage.quiet.delete(key);
   }
 
-  /** Takes back every inline style, for when the page stops being pinned. */
+  /** Leaves no trace on the elements, for when the page stops being pinned. */
   release() {
-    const title = this.title ? [this.title] : [];
-    const all = [...this.panels, ...this.frames, ...title];
-    for (const { style } of all.flatMap((p) => [p.element, p.details])) {
-      style.opacity = '';
-      style.transform = '';
-      style.pointerEvents = '';
+    for (const panel of [this.title, this.frame, ...this.panels]) {
+      if (!panel) continue;
+      const { element, details } = panel;
+      for (const { style } of [element, details]) {
+        style.opacity = '';
+        style.transform = '';
+        style.pointerEvents = '';
+      }
+      element.style.removeProperty('--read');
+      details.parentElement?.style.removeProperty('--shift');
+      element.querySelector('[data-cut]')?.removeAttribute('data-cut');
     }
     for (const key of voyage.quiet.keys()) {
       if (key.startsWith(this.name)) voyage.quiet.delete(key);
