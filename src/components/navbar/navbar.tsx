@@ -133,7 +133,7 @@ export function Navbar() {
           <nav aria-label="Sections" className="hidden lg:block">
             <ul className="flex items-center gap-7">
               {NAV_ITEMS.map((item) => (
-                <li key={item.key}>
+                <li key={item.key} className="flex">
                   <a
                     href={`#${item.id}`}
                     aria-current={active === item.id ? 'true' : undefined}
