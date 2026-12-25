@@ -75,9 +75,16 @@ export function Marquee({
       className={cn('relative w-full overflow-clip', className)}
       aria-hidden="true"
     >
-      <div ref={track} className="flex w-max will-change-transform">
+      <div
+        ref={track}
+        className="flex w-max will-change-transform motion-reduce:w-full"
+      >
         {Array.from({ length: repeat }, (_, i) => (
-          <div key={i} className="flex shrink-0 items-center">
+          <div
+            key={i}
+            // Without motion one copy is enough, wrapped so all of it shows.
+            className="flex shrink-0 items-center motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-4 motion-reduce:not-first:hidden"
+          >
             {children}
           </div>
         ))}

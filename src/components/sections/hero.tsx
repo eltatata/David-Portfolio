@@ -2,17 +2,20 @@
 
 import React, { useRef } from 'react';
 import Link from 'next/link';
-import { useGSAP } from '@gsap/react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
 import { SiGithub } from 'react-icons/si';
 import { FaLinkedinIn } from 'react-icons/fa';
-import { gsap, EASE } from '@/lib/motion/gsap';
-import { SplitText } from '@/components/craft/split-text';
+import { Still } from '@/components/ascii/still';
 import { Magnetic } from '@/components/craft/magnetic';
 import { Marquee } from '@/components/craft/marquee';
+import { useJourney } from '@/hooks/use-journey';
+import { ABOUT, LENGTH } from '@/lib/ascii/score';
 import { logosInfo } from '@/lib/info/logos-info';
 import { cn } from '@/lib/utils';
+
+const iconLink =
+  'inline-flex h-12 w-12 items-center justify-center border border-hairline bg-background transition-colors hover:border-foreground hover:bg-foreground hover:text-background';
 
 export function Hero() {
   const { t } = useTranslation();
@@ -23,130 +26,130 @@ export function Hero() {
     accent: number;
   };
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('[data-hero-tail] > *', {
-          opacity: 0,
-          y: 20,
-          duration: 0.9,
-          ease: EASE.out,
-          stagger: 0.08,
-          delay: 0.55,
-        });
-
-        gsap.to('[data-hero-display]', {
-          yPercent: -14,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: root.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.4,
-          },
-        });
-      });
-
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+  useJourney('about', root, (x) => ({
+    camera: x < ABOUT.hold * 0.6 ? 0 : (x - ABOUT.hold * 0.6) * 0.65,
+    title: 0,
+    progress: () => 1,
+    travel: (distance) => `translate3d(0,${distance * 8}svh,0)`,
+    frame: 0,
+  }));
 
   return (
     <section
       ref={root}
       id="about-me"
-      className="relative flex min-h-[88svh] flex-col pt-16 pb-6 sm:min-h-[100svh]"
+      className="journey"
+      style={{ '--length': LENGTH.about } as React.CSSProperties}
     >
-      <div className="my-auto">
-        <div className="gutter">
-          <h1 data-hero-display className="type-display type-display-xl">
-            {display.lines.map((line, i) => (
-              <SplitText
-                key={line}
-                as="span"
-                text={line}
-                immediate
-                delay={i * 0.18}
-                widthAxis={i === 0}
-                className={cn('block', i === display.accent && 'text-primary')}
-              />
-            ))}
-          </h1>
-        </div>
-
+      <div data-stage data-stop={0} className="stage">
         <div
-          data-hero-tail
-          className="gutter grid gap-8 pt-7 sm:pt-9 lg:grid-cols-12 lg:items-end lg:gap-10"
+          data-panel
+          className="pointer-events-auto relative flex min-h-svh flex-col pt-20 lg:pt-[13svh] pinned:h-full"
         >
-          <p className="type-lead text-muted-foreground lg:col-span-7 xl:col-span-6">
-            {t('about.description')}
-          </p>
+          <div
+            data-curtain
+            aria-hidden="true"
+            className="curtain pointer-events-none absolute inset-0 z-10"
+          />
 
-          <div className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end xl:col-span-6">
-            <Magnetic>
-              <Link
-                href="/docs/CV David Tabares Seguro 2025-3.pdf"
-                download
-                className="type-label group inline-flex h-12 items-center gap-2.5 bg-primary px-6 text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
-              >
-                <Download className="h-3.5 w-3.5" />
-                {t('about.downloadCV')}
-              </Link>
-            </Magnetic>
-
-            <Magnetic>
-              <Link
-                href="https://www.linkedin.com/in/david-tabares-seguro/"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="LinkedIn"
-                className="inline-flex h-12 w-12 items-center justify-center border border-hairline transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
-              >
-                <FaLinkedinIn className="h-4 w-4" />
-              </Link>
-            </Magnetic>
-
-            <Magnetic>
-              <Link
-                href="https://github.com/eltatata"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="GitHub"
-                className="inline-flex h-12 w-12 items-center justify-center border border-hairline transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
-              >
-                <SiGithub className="h-4 w-4" />
-              </Link>
-            </Magnetic>
-          </div>
-        </div>
-      </div>
-
-      <div className="pt-8 sm:pt-16">
-        <div className="gutter type-label mb-4 flex items-center justify-between text-muted-foreground">
-          <span className="flex items-center gap-2">
-            <ArrowDown className="h-3 w-3" />
-            {t('about.scroll')}
-          </span>
-          <span>{t('about.stackLabel')}</span>
-        </div>
-
-        <div className="rule py-5">
-          <Marquee speed={38}>
-            {logosInfo.map((logo) => (
+          <h1 className="curtained gutter type-display type-display-xl relative z-1">
+            {display.lines.map((line, i) => (
               <span
-                key={logo.title}
-                className="flex items-center gap-3 px-6 text-muted-foreground"
-                title={logo.title}
+                key={line}
+                data-calm
+                className={cn(
+                  'block w-fit',
+                  i === display.accent && 'text-primary',
+                )}
               >
-                <span className="text-[1.35rem] leading-none">{logo.node}</span>
-                <span className="type-label">{logo.title}</span>
-                <ArrowUpRight className="ml-2 h-3 w-3 opacity-40" />
+                {line}
               </span>
             ))}
-          </Marquee>
+          </h1>
+
+          <div
+            data-figure="about"
+            className="mx-[4%] hidden flex-1 lg:absolute lg:top-[37svh] lg:right-[3vw] lg:mx-0 lg:h-[45svh] lg:w-[45vw] pinned:block"
+          />
+          <Still
+            section="about"
+            at={0}
+            className="my-8 lg:absolute lg:top-[37svh] lg:right-0 lg:my-0 lg:h-[45svh] lg:w-[52vw] lg:mask-l-from-80%"
+          />
+
+          <div className="curtained gutter lg:mt-[7svh]">
+            <div data-calm className="lg:max-w-[42vw] xl:max-w-[36vw]">
+              <p className="type-body text-foreground/85">
+                {t('about.description')}
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3 lg:mt-8">
+                <Magnetic>
+                  <Link
+                    href="/docs/CV David Tabares Seguro 2025-3.pdf"
+                    download
+                    prefetch={false}
+                    className="type-label inline-flex h-12 items-center gap-2.5 bg-primary px-5 font-medium text-primary-foreground transition-colors hover:bg-foreground"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('about.downloadCV')}
+                  </Link>
+                </Magnetic>
+
+                <Magnetic>
+                  <Link
+                    href="https://www.linkedin.com/in/david-tabares-seguro/"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    className={iconLink}
+                  >
+                    <FaLinkedinIn className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Magnetic>
+
+                <Magnetic>
+                  <Link
+                    href="https://github.com/eltatata"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                    className={iconLink}
+                  >
+                    <SiGithub className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Magnetic>
+              </div>
+            </div>
+          </div>
+
+          <div data-calm className="curtained mt-5 lg:mt-auto lg:pt-8">
+            <div className="gutter type-label mb-3 flex items-center justify-between text-muted-foreground">
+              <span className="flex items-center gap-2">
+                <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                {t('about.scroll')}
+              </span>
+              <span>{t('about.stackLabel')}</span>
+            </div>
+
+            <div className="rule py-3.5 lg:py-5">
+              <Marquee speed={38}>
+                {logosInfo.map((logo) => (
+                  <span
+                    key={logo.title}
+                    className="flex items-center gap-3 px-6 text-muted-foreground"
+                    title={logo.title}
+                  >
+                    <span className="text-[1.25rem] leading-none">
+                      {logo.node}
+                    </span>
+                    <span className="type-label">{logo.title}</span>
+                    <ArrowUpRight className="ml-2 h-3 w-3 opacity-40" />
+                  </span>
+                ))}
+              </Marquee>
+            </div>
+          </div>
         </div>
       </div>
     </section>
