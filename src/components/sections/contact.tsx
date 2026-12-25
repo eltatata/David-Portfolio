@@ -1,13 +1,12 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
 import { SiGithub } from 'react-icons/si';
 import { FaLinkedinIn } from 'react-icons/fa';
 import { Still } from '@/components/ascii/still';
 import { JourneySection } from '@/components/craft/journey-section';
-import { Footer } from '@/components/sections/footer';
 import { useJourney } from '@/hooks/use-journey';
 import { CONTACT } from '@/lib/ascii/score';
 import { GITHUB_URL, LINKEDIN_URL } from '@/lib/info/profile';
@@ -28,7 +27,7 @@ const CHANNELS = [
   },
 ];
 
-export function Contact() {
+export function Contact({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const root = useRef<HTMLElement>(null);
 
@@ -109,7 +108,7 @@ export function Contact() {
         </div>
 
         <div data-frame className="panel pinned:inset-x-0 pinned:bottom-0">
-          <Footer />
+          {children}
         </div>
       </div>
     </JourneySection>

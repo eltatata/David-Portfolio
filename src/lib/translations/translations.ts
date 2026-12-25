@@ -126,7 +126,8 @@ const en = {
     label: 'Get in touch',
   },
   footer: {
-    copyright: 'Copyright © 2025 David Tabares Seguro. All rights reserved.',
+    copyright:
+      'Copyright © {{year}} David Tabares Seguro. All rights reserved.',
     builtWith: 'Built with Next.js and GSAP',
     backToTop: 'Back to top',
   },
@@ -262,7 +263,7 @@ const es: typeof en = {
   },
   footer: {
     copyright:
-      'Copyright © 2025 David Tabares Seguro. Todos los derechos reservados.',
+      'Copyright © {{year}} David Tabares Seguro. Todos los derechos reservados.',
     builtWith: 'Hecho con Next.js y GSAP',
     backToTop: 'Volver arriba',
   },
