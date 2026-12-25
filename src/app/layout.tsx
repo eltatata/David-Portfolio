@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const SITE_URL = 'https://david-portfolio-steel.vercel.app';
-const TITLE = 'David Tabares Seguro — Full Stack & AI Engineer';
+const TITLE = 'David Tabares Seguro — Software Engineer, Full Stack & AI';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -43,14 +43,11 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: TITLE,
     description:
-      'Software Engineer, Full Stack & AI. Lovelytics, Microsoft, Globant, Tres Pi. TypeScript, Python, Azure, AWS.',
+      '3+ years of experience across Lovelytics, Microsoft, Globant and Tres Pi. TypeScript, Python, Azure and AWS.',
     siteName: 'David Tabares Seguro',
   },
   twitter: {
     card: 'summary_large_image',
-    title: TITLE,
-    description:
-      'Software Engineer, Full Stack & AI. Lovelytics, Microsoft, Globant, Tres Pi.',
   },
 };
 
