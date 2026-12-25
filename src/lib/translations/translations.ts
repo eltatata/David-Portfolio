@@ -12,8 +12,8 @@ const en = {
       'Full Stack Software Engineer with 3+ years of experience creating scalable, user-focused solutions across enterprise environments. Skilled in TypeScript, JavaScript, Node.js, React, and Python, with proven experience deploying cloud-native solutions on Azure and AWS, and integrating Generative AI into production systems.',
     downloadCV: 'Download CV',
     display: {
-      lines: ['Full Stack', 'Software Engineer'],
-      accent: 1,
+      lines: ['Software Engineer', 'Full Stack & AI'],
+      accent: 0,
     },
     scroll: 'Scroll',
     stackLabel: 'Working with',
@@ -147,7 +147,7 @@ const es: typeof en = {
       'Ingeniero de Software Full Stack con más de 3 años de experiencia creando soluciones escalables y centradas en el usuario en entornos empresariales. Especializado en TypeScript, JavaScript, Node.js, React y Python, con experiencia comprobada desplegando soluciones cloud-native en Azure y AWS, e integrando IA Generativa en sistemas en producción.',
     downloadCV: 'Descargar CV',
     display: {
-      lines: ['Ingeniero de Software', 'Full Stack'],
+      lines: ['Ingeniero de Software', 'Full Stack & IA'],
       accent: 0,
     },
     scroll: 'Desplaza',
