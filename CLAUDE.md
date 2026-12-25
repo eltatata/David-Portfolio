@@ -10,11 +10,11 @@ Always use **bun**, never npm/yarn/pnpm.
 
 ```bash
 bun dev         # Dev server at localhost:3000 (Turbopack)
-bun run build   # Production build (plain `bun build` invokes Bun's own bundler, not Next)
+bun run build   # Type check and production build (plain `bun build` is Bun's own bundler, not Next)
 bun lint        # ESLint; Prettier runs as a rule, so formatting errors fail lint
 ```
 
-There is no test suite. Before calling a code change done, run `bun lint` and `bun run build`.
+There is no test suite. Before calling a code change done, run `bun lint` and `bun run build`, and look at interface changes in the browser (`docs/DEVELOPMENT.md` says where).
 
 ## Documentation
 
@@ -33,7 +33,7 @@ Read the relevant document **before** working in its area, and update it in the 
 | `docs/PRODUCT.md` | writing copy or changing what the page claims; lists what must never be invented |
 | `docs/DESIGN.md` | any visual change; its Do's/Don'ts are binding |
 
-- All project documentation goes in `/docs`, flat, named `UPPER_SNAKE_CASE.md` (e.g. `EXAMPLE_TEST.md`). Only `README.md` and this file stay at the root.
+- All project documentation goes in `/docs`, flat, named `UPPER_SNAKE_CASE.md`. Only `README.md` and this file belong at the root.
 - `CLAUDE.md` is the only agent instructions file. Never create an `AGENTS.md`.
 - Keep this file to rules that apply to every task; put detail in `/docs`.
 
@@ -54,25 +54,29 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 ## Code rules
 
 **Simplicity**
-- Write the simplest code that fully solves the problem. No speculative options, layers or abstractions; extract one when a second real use appears.
-- Look for an existing component, hook, helper or CSS class before writing a new one.
+- Write the simplest code that fully solves the problem. No speculative options, props, layers or abstractions.
 - Prefer early returns to nested conditionals, and small functions with one job and a descriptive name.
-- Keep changes scoped to the task. Delete the code your change leaves unused; don't refactor unrelated code.
+- Keep changes scoped to the task; don't refactor unrelated code.
 - Don't add a dependency when the platform, Next.js or an installed package covers it.
+
+**No duplication, no dead code**
+- Look for an existing component, hook, helper, constant or CSS class before writing a new one. Extract one when a second real use appears.
+- Each fact has one source: timings in `score.ts`, technologies in `tech.ts`, profile links in `profile.ts`, copy in `translations.ts`. Derive the rest from them instead of repeating values or keeping parallel lists.
+- Delete what your change leaves unused: code, props, exports, tokens, assets, copy and packages. Never leave commented-out code or old versions.
 
 **Separation of responsibilities**
 - Components render, hooks hold reusable client behaviour, `lib/` holds data and pure logic.
 - Dependencies point one way: `app → components → hooks/lib`. `lib/` never imports from `components/` or `app/`.
-- Split a component when it mixes unrelated concerns, not because it reached some line count.
+- Split a component or module when it mixes unrelated concerns, not because it reached some line count.
 
 **TypeScript**
-- No `any` and no `as` casts to silence errors. Use `unknown` and narrow.
+- No `any` and no `as` casts to silence errors. Use `unknown` and narrow. `as const` is fine.
 - Validate external input (request bodies, form data, third-party responses) with a schema at the boundary, and infer types from it.
-- Import across folders with `@/`. Files are `kebab-case`, components `PascalCase`, hooks `useX`.
+- Import across folders with `@/`. Files are `kebab-case`, components `PascalCase`, hooks `useX`. Use `.tsx` only for files with JSX.
 
 **Errors and comments**
 - Handle errors at boundaries. Log detail on the server and return a generic message to the client; never swallow an error silently.
-- Comment only the *why* that the code cannot show.
+- No comments that repeat or label the code: rename or extract a function instead. Comment only the *why* that the code cannot show, or the contract of a shared function in one short `/** */`.
 
 ## Next.js rules
 
@@ -80,6 +84,7 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 - Server Components are the default. Add `'use client'` only for state, effects, event handlers, browser APIs, or hooks that need them (`useTranslation`, GSAP).
 - Put the client boundary as low in the tree as possible. Keep `page.tsx` and `layout.tsx` as Server Components, and pass server content into client wrappers through `children`.
 - Client Components are still server-rendered on first load, so the first render must match the server: no `window`, `localStorage`, `Date.now()` or `Math.random()` during render. Read them in an effect or handler.
+- Effects synchronise with something outside React. Don't use one to set state that can be worked out while rendering.
 - Props that cross the server → client boundary must be serializable.
 - The current sections are client components because they use i18n and GSAP. Don't convert them as a side effect of other work.
 
@@ -100,17 +105,17 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 - The project needs no environment variables today. If you add one, list it in an `.env.template` with a placeholder. Never commit real values.
 
 **Platform**
-- Use `next/image`, `next/font`, `next/link` and the Metadata API rather than raw equivalents.
-- Load heavy, below-the-fold client code with `next/dynamic` when it measurably reduces the bundle.
+- Use `next/image`, `next/font` and the Metadata API rather than raw equivalents. Use `next/link` between routes of the app, and a plain `<a>` for anchors, downloads and other sites.
+- Load heavy, below-the-fold client code with a dynamic import when it measurably reduces the bundle.
 
 ## Project invariants
 
-- New copy ships in **both** `en` and `es`; a missing key renders the raw key path.
+- New copy ships in **both** `en` and `es`. Keys are typed: never cast the result of `t()`.
 - The site has one theme, dark. Every UI change works on mobile, by keyboard and with reduced motion.
-- GSAP is the motion system. Every animation is gated on `prefers-reduced-motion` and cleans up after itself.
+- GSAP is the motion system. Every animation is gated on `prefers-reduced-motion` and cleans up everything it touched.
 - Use the existing design tokens and `type-*` classes; no hard-coded colors.
 - Never invent portfolio facts such as metrics, testimonials or certifications.
 
 ## Skills
 
-`.agents/skills/` is the source of truth and `.claude/skills/` mirrors it. Use the matching skill when a task falls in its area, notably `next-best-practices` for Next.js code and `impeccable` for interface work. Where a skill conflicts with this file or `/docs`, the project's rules win.
+`.claude/skills/` is a copy of `.agents/skills/`: change both. Use the matching skill when a task falls in its area, notably `next-best-practices` for Next.js code and `impeccable` for interface work. Where a skill conflicts with this file or `/docs`, the project's rules win.

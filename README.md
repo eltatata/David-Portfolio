@@ -38,7 +38,8 @@ Open http://localhost:3000.
 | Command | What it does |
 | --- | --- |
 | `bun dev` | Dev server at `localhost:3000` (Turbopack) |
-| `bun run build` | Production build |
+| `bun run build` | Type check and production build |
+| `bun run start` | Serves the last build |
 | `bun lint` | ESLint flat config — Prettier runs as a rule, so formatting errors fail lint |
 
 ## Structure
@@ -53,7 +54,7 @@ src/
     ascii/             the canvas and its still pictures
     providers/         i18n, smooth scroll
   hooks/               pinned sections tied to the scroll
-  lib/                 info (content data), translations, motion, ascii (engine and scenes)
+  lib/                 info (content data), translations, motion, ascii (engine and scenes), math
 ```
 
 Key files: section order `src/lib/sections.ts` · design system `src/app/globals.css` · i18n `src/lib/translations/`.
