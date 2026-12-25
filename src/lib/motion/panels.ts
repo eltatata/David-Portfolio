@@ -121,7 +121,9 @@ export class Cast {
       element.style.transform = travel(i - camera);
       if (details !== element) {
         const shift = (1 - late) * 32 - read;
-        details.parentElement?.style.setProperty('--shift', `${read}px`);
+        const window = details.parentElement?.style;
+        window?.setProperty('--shift', `${read}px`);
+        window?.setProperty('--rest', `${overflow - read}px`);
         details.style.opacity = String(late);
         details.style.transform = `translate3d(0,${shift}px,0)`;
       }
@@ -167,6 +169,7 @@ export class Cast {
       }
       element.style.removeProperty('--read');
       details.parentElement?.style.removeProperty('--shift');
+      details.parentElement?.style.removeProperty('--rest');
       element.querySelector('[data-cut]')?.removeAttribute('data-cut');
     }
     for (const key of voyage.quiet.keys()) {

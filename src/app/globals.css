@@ -171,7 +171,8 @@
   [data-cut] {
     mask-image: linear-gradient(
       transparent,
-      black min(0.75rem, var(--shift, 0px)) calc(100% - 1.5rem),
+      black min(0.75rem, var(--shift, 0px))
+        calc(100% - min(1.5rem, var(--rest, 1.5rem))),
       transparent
     );
   }
