@@ -28,16 +28,13 @@ Tailwind CSS v4 has no config file. `src/app/globals.css` is the only project st
 | `@theme inline` | Exposes the CSS variables as Tailwind utilities |
 | `:root` | Token values. There is one theme, dark |
 | `@layer components` | `type-*` classes, `gutter`, `rule`, and the journey: `journey`, `stage`, `panel`, `curtain`, `veiled` (hidden during the entrance), `curtained` (the same, for text the curtain covers) |
-| `@layer utilities` | `dot-cycle`, `path-drift-*` (David AI) |
-| Unlayered rules | Chat scrollbars, `.streamdown-chat`, reduced-motion reset |
+| Unlayered rules | Reduced-motion reset |
 
-**Tokens:** `background`, `foreground`, `surface`, `card`, `primary(-foreground)`, `muted(-foreground)`, `border`, `hairline`, `ring`, and the canvas inks `tone-*`. The set is narrow on purpose. Don't restore shadcn's `popover`, `accent`, `secondary`, `destructive` or `input` unless something renders with them.
+**Tokens:** `background`, `foreground`, `surface`, `primary(-foreground)`, `muted-foreground`, `border`, `hairline`, `ring`, and the canvas inks `tone-*`. The set is narrow on purpose. Don't add one unless something renders with it.
 
-Not every token has a utility. `muted`, `ring` and `tone-*` are missing from `@theme inline`, so use `var(--…)` or map them first.
+Not every token has a utility. `ring` and `tone-*` are missing from `@theme inline`, so use `var(--…)` or map them first.
 
 **Classes to reuse:** `type-display` with `-xl`, `-lg` or `-md`; `type-label`; `type-body`; `gutter`; `rule`. Numbers that must align take `data-numeric`.
-
-**Streamdown:** `node_modules` is not scanned by Tailwind and there is no `@source` line for Streamdown, so the utility classes in its own markup are not generated. Style chat Markdown in `.streamdown-chat`.
 
 **Font:** `next/font` loads JetBrains Mono (`--font-mono-code`). The canvas uses the same file.
 
@@ -45,7 +42,7 @@ Merge conditional classes with `cn()` from `src/lib/utils.ts`.
 
 ## Motion
 
-Import `gsap`, `ScrollTrigger`, `EASE` and `DUR` from `@/lib/motion/gsap`, never from `gsap` directly: that file registers the plugin.
+Import `gsap`, `ScrollTrigger` and `EASE` from `@/lib/motion/gsap`, never from `gsap` directly: that file registers the plugin.
 
 Every animation follows this pattern:
 
@@ -94,26 +91,12 @@ In `src/components/craft/`. Check here before writing a new animation.
 
 | Component | Use it for | Props (default) |
 |---|---|---|
-| `Reveal` | Fade and rise on entering the viewport; today only David AI uses it | `as` (`div`), `delay` (0), `distance` (28), `stagger` (off; when set, animates each child) |
-| `SplitText` | Word-by-word headline reveal; only David AI, through `SectionHeader` | `text`, `as` (`span`) |
 | `Magnetic` | Pointer attraction on buttons; mouse only | `strength` (14) |
 | `Marquee` | Endless band that reacts to scroll speed | `speed` (42), `repeat` (3 copies) |
-| `SectionHeader` | The `h2` and legend of a section that is not pinned; only David AI | `title`, `legend` |
 | `JourneyTitle` | The `h2` and legend that open a pinned section | `title`, `legend` |
 | `TechList` | The technologies of a role or a project | `items` |
 
 All of them except `JourneyTitle` accept `className`. `Marquee` is `aria-hidden`, so never put unique information or focusable elements in it.
-
-## Vendored components
-
-`src/components/kokonutui/` comes from the kokonutui registry and has been adapted.
-
-| Component | Used by | Uses `motion/react` |
-|---|---|---|
-| `BackgroundPaths` | David AI | No; CSS drift, paused off screen |
-| `AITextLoading` | David AI | Yes |
-
-They are the only reason `motion` is installed. Use GSAP for new work. There are no shadcn/ui components; `components.json` remains only so the shadcn CLI can install from the registry.
 
 ## Accessibility already in place
 
@@ -121,6 +104,4 @@ Keep these working when you change the UI:
 
 - Skip link to `#main`, visible on focus.
 - A `:focus-visible` outline drawn from `--ring`.
-- `SplitText` exposes the full string through `aria-label` and hides the pieces.
-- The chat log is `aria-live="polite"`, and its input has a real label.
 - A CSS reset neutralises CSS animations and transitions under reduced motion. It does not affect JavaScript animations.

@@ -14,7 +14,6 @@ Where every word and fact on the page lives, and how to change it. `PRODUCT.md` 
 | Page title and SEO description (English only) | `src/app/layout.tsx` |
 | Project screenshots | `public/images/*.webp` |
 | Downloadable CV | `public/docs/CV David Tabares Seguro 2025-3.pdf` |
-| Résumé the chatbot reads | `src/docs/david-resume.pdf` |
 
 The `info` files hold structure and icons; the text comes from translations. That is why they export functions, `getExperiences(t)` and `getProjects(t)`, instead of constants. `logosInfo` is a plain constant because brand names aren't translated. Its `href` values are not rendered.
 
@@ -25,7 +24,7 @@ The `info` files hold structure and icons; the text comes from translations. Tha
 ```tsx
 const { t } = useTranslation();
 t('contact.title');
-t('chat.suggestions', { returnObjects: true }) as string[]; // arrays and objects
+t('about.display.lines', { returnObjects: true }) as string[]; // arrays and objects
 ```
 
 - `en` and `es` must have the same shape. TypeScript does not check this.
@@ -52,7 +51,7 @@ Roles are numbered newest first: `job1` is the most recent.
 4. For an ongoing role, end `period` with `Present` / `Presente`; that shows the "Current" badge. Close the previous role if it ended.
 5. Update the evidence list in `PRODUCT.md`.
 6. Change `EXPERIENCE.count` in `src/lib/ascii/score.ts` and add the role's instrument in the same position (see "Change or add a scene" in `ASCII_ENGINE.md`). In `experience.tsx`, the index has one column per role: change `grid-cols-6`.
-7. Update both PDFs and re-ingest (below), or the chatbot will contradict the page.
+7. Update the CV (below), or it will contradict the page.
 
 ### Add a project
 
@@ -64,13 +63,4 @@ Roles are numbered newest first: `job1` is the most recent.
 
 ### Update the CV
 
-There are two PDFs with different jobs, and nothing keeps them in sync:
-
-| File | Used for |
-|---|---|
-| `public/docs/CV David Tabares Seguro 2025-3.pdf` | The hero's download button |
-| `src/docs/david-resume.pdf` | The chatbot's knowledge |
-
-1. Replace both files. If you rename the public one, update the `href` in `hero.tsx`.
-2. Keep the section headers the ingest expects (`RAG_PIPELINE.md`).
-3. Run `bun run ingest`. It wipes the vector collection first, so agents must not run it unless asked.
+Replace `public/docs/CV David Tabares Seguro 2025-3.pdf`, the file behind the hero's download button. If you rename it, update the `href` in `hero.tsx`.

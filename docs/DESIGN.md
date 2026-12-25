@@ -45,8 +45,6 @@ typography:
     lineHeight: 1.6
 rounded:
   none: "0px"
-  code: "3px"
-  code-block: "6px"
 spacing:
   gutter: "clamp(1.25rem, 4vw, 5rem)"
 components:
@@ -87,7 +85,7 @@ The page must survive a 40-second scan by a recruiter and a technical interrogat
 
 One theme, dark. Tokens are authored in `oklch` in `src/app/globals.css`, which is the normative source.
 
-**Interface:** `background` (flat black, with no pattern or texture where no figure is drawn), `foreground`, `surface` (chat and image plates), `hairline` for every rule and border, `muted-foreground` for secondary text and `primary`, the green, for names, actions and the current item.
+**Interface:** `background` (flat black, with no pattern or texture where no figure is drawn), `foreground`, `surface` (image plates), `hairline` for every rule and border, `muted-foreground` for secondary text and `primary`, the green, for names, actions and the current item.
 
 **Canvas:** seven inks, the `--tone-*` tokens. Green and bone run through every scene. Each scene is led by one or two of its own, and may borrow another for a small detail:
 
@@ -116,7 +114,7 @@ From `lg` up, text and figure share the stage side by side: figure right in Abou
 
 ## Shapes and depth
 
-Square corners and 1px hairlines. No shadows, glass or cards. Depth comes from the canvas. The rounded corners of code inside chat answers are the only exception.
+Square corners and 1px hairlines. No shadows, glass or cards. Depth comes from the canvas.
 
 ## Icon
 

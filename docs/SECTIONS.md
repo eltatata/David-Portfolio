@@ -8,9 +8,8 @@ What each part of the page shows, where its content comes from and how it behave
 | 1 | Hero | `#about-me` | `sections/hero.tsx` | `about` | `logosInfo` |
 | 2 | Experience | `#experience` | `sections/experience.tsx` | `experience` | `getExperiences(t)` |
 | 3 | Projects | `#projects` | `sections/projects.tsx` | `projects` | `getProjects(t)` |
-| 4 | David AI (hidden) | `#david-ai` | `sections/david-ai.tsx` | `chat` | `/api/chat` |
-| 5 | Contact | `#contact` | `sections/contact.tsx` | `contact` | `channels` in the file |
-| 6 | Footer | – | `sections/footer.tsx` | `footer` | – |
+| 4 | Contact | `#contact` | `sections/contact.tsx` | `contact` | `channels` in the file |
+| 5 | Footer | – | `sections/footer.tsx` | `footer` | – |
 
 Anchors are a contract: the navbar, the footer's "back to top" link and the scroll handler all depend on them. The hero's anchor is `about-me`, not `hero`.
 
@@ -26,7 +25,7 @@ Fixed 64px header with three blocks: the name, the section links and the languag
 
 - **Active link:** the last section whose start has been passed. A pinned section starts when it reaches the top; on a page that flows, when it crosses 45% of the viewport.
 - **Below `lg`:** the links move into a full-screen `role="dialog"` menu. It locks body scroll, traps Tab, closes on Escape or link click, and returns focus to the element that opened it.
-- **Adding a section:** give it an `id`, add `{ key, id }` to `ALL_SECTIONS` in `src/lib/sections.ts`, and add `nav.<key>` in both languages. If it is pinned, it also needs a scene; see `ASCII_ENGINE.md`.
+- **Adding a section:** give it an `id`, add `{ key, id }` to `NAV_ITEMS` in `src/lib/sections.ts`, and add `nav.<key>` in both languages. If it is pinned, it also needs a scene; see `ASCII_ENGINE.md`.
 
 ## Hero
 
@@ -52,26 +51,6 @@ Four projects and a closing panel that links to GitHub, travelled in depth. Each
 - `link` is optional. Without it only "Source code" is shown, as in the e-commerce project.
 - Screenshots show in a 2:1 plate. When pinned, a taller one pans from top to bottom as the stop is read; in flow, it shows whole.
 - React keys use `image`, because titles are translated and a new key would drop the still figure.
-
-## David AI
-
-**Not on show.** `SHOW_DAVID_AI` in `src/lib/sections.ts` is `false`, so the section and its menu link are not rendered and its code is not sent to the browser. Set it to `true` to bring both back; nothing else was removed. When you do, check how it sits between Projects and Contact, which now run into each other.
-
-The RAG chat, on the page rather than behind a floating button, because it is the evidence for the AI claim (`PRODUCT.md`). The left column holds the pitch and three suggested questions; the right column holds the conversation.
-
-| Behaviour | Implementation |
-|---|---|
-| State and transport | `useChat` with `DefaultChatTransport({ api: '/api/chat' })` |
-| Sending | Enter or the button; Shift+Enter adds a line. Blocked while `submitted` or `streaming` |
-| Waiting | `AITextLoading` cycles `chat.thinkingStages` until the assistant message starts |
-| Answers | Markdown through `Streamdown`, in `streaming` mode only for the last message while it streams |
-| Auto-scroll | Follows new text only if the reader is within 48px of the end |
-| Clear conversation | `setMessages([])`; clears the screen, not the server's memory |
-| Welcome message | Static copy; it is never sent to the model |
-
-The input grows from 52px to 160px with `useAutoResizeTextarea`. `BackgroundPaths` draws the background and only moves while visible.
-
-Request failures are not shown to the visitor yet; see `KNOWN_ISSUES.md`. For what happens on the server, see `RAG_PIPELINE.md`.
 
 ## Contact
 
