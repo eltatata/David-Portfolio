@@ -1,8 +1,8 @@
+import { clamp, lerp, ramp } from '@/lib/math';
 import type { Engine } from '../engine';
-import type { Hue } from '../ink';
-import { ink } from '../ink';
+import { ink, type Hue } from '../ink';
 import type { Pen, Point } from '../pen';
-import { ABOUT, clamp, lerp, ramp } from '../score';
+import { ABOUT, LENGTH } from '../score';
 import { WAVES, waveAt } from './waves';
 
 /** Rounded, layered peaks, like the ones in Korean ink landscapes. */
@@ -177,18 +177,13 @@ function needle(pen: Pen, height: number) {
   );
 }
 
+const EAVE_WIDTH = 92;
+
 const eave = (u: number) => 9 - 13 * Math.abs(u) ** 2.6;
 
-/**
- * A palace pavilion: tiled roof with raised corners, a dancheong band under
- * the eaves and red columns on a stone base. Box of 200 × 130.
- */
-function hanok(pen: Pen, time: number) {
-  const { ctx } = pen;
-  const half = 92;
-  const steps = 24;
+const roofRidge = (u: number): Point => [u * 50, -39 + 5 * (1 - u * u)];
 
-  // Stone base and stairs.
+function stoneBase(pen: Pen) {
   pen.fill(
     [
       [-78, 62],
@@ -227,8 +222,10 @@ function hanok(pen: Pen, time: number) {
     'bone',
     0.5,
   );
+}
 
-  // The room behind the columns, with paper doors.
+/** The room behind the red columns, with paper doors. */
+function room(pen: Pen) {
   pen.rect(-66, 20, 132, 42, 'bone', 0);
   for (let i = 0; i < 5; i++) {
     const x = -61 + i * 25.6;
@@ -256,24 +253,27 @@ function hanok(pen: Pen, time: number) {
     const x = -66 + i * 26.4;
     pen.rect(x - 2.6, 18, 5.2, 45, 'vermilion', 1);
   }
+}
 
-  // Dancheong: painted beam and rafter ends.
+/** Dancheong: painted beam and rafter ends. */
+function paintedBeam(pen: Pen) {
   pen.rect(-74, 10, 148, 11, 'jade', 0.62);
   for (let i = 0; i < 19; i++) {
     const x = -71 + i * 7.9;
     pen.rect(x - 1.8, 11, 3.6, 9, i % 2 ? 'vermilion' : 'amber', 0.95);
   }
+}
 
-  // Roof.
+function tiledRoof(pen: Pen) {
+  const { ctx } = pen;
   const edge: Point[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const u = (i / steps) * 2 - 1;
-    edge.push([u * half, eave(u)]);
+  for (let i = 0; i <= 24; i++) {
+    const u = (i / 24) * 2 - 1;
+    edge.push([u * EAVE_WIDTH, eave(u)]);
   }
-  const top = (u: number): Point => [u * 50, -39 + 5 * (1 - u * u)];
   ctx.beginPath();
   ctx.moveTo(-50, -39);
-  ctx.quadraticCurveTo(-58, -15, -half, eave(-1));
+  ctx.quadraticCurveTo(-58, -15, -EAVE_WIDTH, eave(-1));
   for (const [x, y] of edge) ctx.lineTo(x, y);
   ctx.quadraticCurveTo(58, -15, 50, -39);
   ctx.quadraticCurveTo(0, -31, -50, -39);
@@ -282,14 +282,14 @@ function hanok(pen: Pen, time: number) {
 
   for (let i = -8; i <= 8; i++) {
     const u = i / 8;
-    const [tx, ty] = top(u);
+    const [tx, ty] = roofRidge(u);
     pen.path(
       (c) => {
         c.moveTo(tx, ty);
         c.quadraticCurveTo(
-          lerp(tx, u * half, 0.32),
+          lerp(tx, u * EAVE_WIDTH, 0.32),
           -13,
-          u * half,
+          u * EAVE_WIDTH,
           eave(u) - 1,
         );
       },
@@ -297,12 +297,7 @@ function hanok(pen: Pen, time: number) {
       { stroke: 0.55, width: 0.42 },
     );
   }
-  pen.line(
-    edge.map(([x, y]) => [x, y]),
-    'bone',
-    1,
-    1,
-  );
+  pen.line(edge, 'bone', 1, 1);
   pen.line(
     edge.slice(2, -2).map(([x, y]) => [x * 0.97, y + 4.5]),
     'green',
@@ -310,9 +305,8 @@ function hanok(pen: Pen, time: number) {
     0.7,
   );
 
-  // Main ridge with its finials.
   const crown: Point[] = [];
-  for (let i = 0; i <= 12; i++) crown.push(top((i / 12) * 2 - 1));
+  for (let i = 0; i <= 12; i++) crown.push(roofRidge((i / 12) * 2 - 1));
   pen.line(crown, 'bone', 1, 1.3);
   for (const side of [-1, 1]) {
     pen.fill(
@@ -325,8 +319,9 @@ function hanok(pen: Pen, time: number) {
       1,
     );
   }
+}
 
-  // A lantern under the beam, barely swinging.
+function lantern(pen: Pen, time: number) {
   const sway = Math.sin(time * 0.9) * 1.6;
   pen.line(
     [
@@ -338,6 +333,18 @@ function hanok(pen: Pen, time: number) {
     0.4,
   );
   pen.disc(sway, 32, 5, 'vermilion', 1);
+}
+
+/**
+ * A palace pavilion: tiled roof with raised corners, a dancheong band under
+ * the eaves and red columns on a stone base. Box of 200 × 130.
+ */
+function hanok(pen: Pen, time: number) {
+  stoneBase(pen);
+  room(pen);
+  paintedBeam(pen);
+  tiledRoof(pen);
+  lantern(pen, time);
 }
 
 function landscape(engine: Engine, pen: Pen, sound: number, shift: number) {
@@ -430,7 +437,7 @@ export function about(engine: Engine, x: number) {
   const slot = engine.boxes.about;
   const aside = engine.compact ? slot.w * 0.17 : 0;
   const box = { ...slot, x: slot.x + aside, w: slot.w - aside };
-  const drift = x / (ABOUT.hold + ABOUT.out);
+  const drift = x / LENGTH.about;
 
   engine.show(
     engine.paint('hangul', (pen) =>

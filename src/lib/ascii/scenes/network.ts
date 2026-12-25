@@ -1,7 +1,7 @@
+import { clamp, lerp, ramp } from '@/lib/math';
 import type { Engine } from '../engine';
 import type { Hue } from '../ink';
-import type { Pen, Point } from '../pen';
-import { clamp, lerp, ramp } from '../score';
+import type { Box, Pen, Point } from '../pen';
 
 const LAYERS = [3, 5, 4, 2];
 const NODES = LAYERS.flatMap((count, layer) =>
@@ -34,6 +34,32 @@ const PROGRAM: [number, number[]][] = [
   [0, [2]],
 ];
 const TOKEN_HUES: Hue[] = ['green', 'bone', 'amber', 'ion'];
+
+/**
+ * Writes the program as things settle, one line per row. Returns where each
+ * line ends, for it to feed the network.
+ */
+function program(pen: Pen, area: Box, gather: number) {
+  const lineH = (area.h * 0.86) / PROGRAM.length;
+  const unit = area.w / 24;
+  return PROGRAM.map(([indent, tokens], row): Point => {
+    const y = area.y + area.h * 0.07 + lineH * (row + 0.5);
+    const written = ramp(gather, row * 0.05, 0.4 + row * 0.05);
+    const total = tokens.reduce((sum, n) => sum + n + 1, 0);
+    let x = area.x + indent * unit * 2.2;
+    let left = total * written;
+    tokens.forEach((n, k) => {
+      const w = Math.min(n, left) * unit;
+      if (w > 0) {
+        const hue = TOKEN_HUES[(k + row) % TOKEN_HUES.length];
+        pen.rect(x, y - lineH * 0.17, w, lineH * 0.34, hue, 0.62);
+      }
+      left = Math.max(0, left - n - 1);
+      x += (n + 1) * unit;
+    });
+    return [area.x + area.w, y];
+  });
+}
 
 /**
  * The end of the trip: code on one side composes itself, becomes data, goes
@@ -72,31 +98,8 @@ export function network(pen: Pen, engine: Engine, gather: number) {
     ];
   });
 
-  // Code on the left, one line per row, typed in as things settle.
-  const rows = PROGRAM.length;
-  const codeX = box.x;
-  const codeW = area.x - box.x - box.w * 0.05;
-  const lineH = (area.h * 0.86) / rows;
-  const unit = codeW / 24;
-  const heads: Point[] = PROGRAM.map(([indent, tokens], row) => {
-    const y = area.y + area.h * 0.07 + lineH * (row + 0.5);
-    const written = ramp(gather, row * 0.05, 0.4 + row * 0.05);
-    const total = tokens.reduce((sum, n) => sum + n + 1, 0);
-    let x = codeX + indent * unit * 2.2;
-    let left = total * written;
-    tokens.forEach((n, k) => {
-      const w = Math.min(n, left) * unit;
-      if (w > 0) {
-        const hue = TOKEN_HUES[(k + row) % TOKEN_HUES.length];
-        pen.rect(x, y - lineH * 0.17, w, lineH * 0.34, hue, 0.62);
-      }
-      left = Math.max(0, left - n - 1);
-      x += (n + 1) * unit;
-    });
-    return [codeX + codeW, y];
-  });
-
-  // Data: every line of code feeds a node of the first layer.
+  const width = area.x - box.x - box.w * 0.05;
+  const heads = program(pen, { ...area, x: box.x, w: width }, gather);
   heads.forEach(([x, y], i) => {
     const target = place[i % LAYERS[0]];
     const middle = (x + target[0]) / 2;

@@ -1,19 +1,12 @@
+import { clamp, lerp, ramp, random, TAU } from '@/lib/math';
 import type { Hue } from '../ink';
 import type { Pen, Point } from '../pen';
-import { clamp, lerp, ramp } from '../score';
 
 /**
  * The physics. Every phenomenon is drawn in a box of 160 × 150 centred on
  * 0,0; `t` is time and `u` the scroll progress around its project.
  */
 export type Phenomenon = (pen: Pen, t: number, u: number) => void;
-
-const TAU = Math.PI * 2;
-
-const random = (i: number, k: number) => {
-  const v = Math.sin((i + 1) * k) * 43758.5453;
-  return v - Math.floor(v);
-};
 
 /** Turns a point around the vertical axis and tips it towards the viewer. */
 function project(x: number, y: number, z: number, spin: number, tip: number) {
@@ -130,7 +123,6 @@ const collider: Phenomenon = (pen, t, u) => {
   }
   pen.arc(0, 0, 13, 13, 'bone', 0.5, 0.5);
 
-  // The two beams, made of bunches.
   for (const side of [-1, 1]) {
     pen.line(
       [
@@ -163,16 +155,8 @@ const collider: Phenomenon = (pen, t, u) => {
   pen.disc(0, 0, 4 + flash * 13, 'bone', 1 - ageing * 0.4);
 };
 
-/**
- * Black hole: accretion disc seen almost edge-on, its far side lifted over
- * the shadow by the lens, on a calendar grid that bends towards it.
- */
-const blackHole: Phenomenon = (pen, t, u) => {
-  const mass = ramp(u, 0.1, 0.42);
-  const shadow = 23 * mass;
-  const tilt = 0.2;
-
-  // A page of a calendar: seven by five, pulled in by the mass.
+/** A page of a calendar, seven by five, pulled in by a mass. */
+function calendar(pen: Pen, mass: number) {
   const pull = (x: number, y: number): Point => {
     const r = Math.hypot(x, y) + 0.001;
     const sink = (mass * 620) / (r + 10);
@@ -198,6 +182,18 @@ const blackHole: Phenomenon = (pen, t, u) => {
     );
   }
   for (const line of lines) pen.line(line, 'ion', 0.36, 0.45);
+}
+
+/**
+ * Black hole: accretion disc seen almost edge-on, its far side lifted over
+ * the shadow by the lens, on a calendar grid that bends towards it.
+ */
+const blackHole: Phenomenon = (pen, t, u) => {
+  const mass = ramp(u, 0.1, 0.42);
+  const shadow = 23 * mass;
+  const tilt = 0.2;
+
+  calendar(pen, mass);
   if (mass <= 0.02) return;
 
   // Brightness of a point of the disc: hot inside, beamed on one side.
@@ -293,12 +289,8 @@ const orbits: Phenomenon = (pen, t, u) => {
     const grown = ramp(unfold, i * 0.12, 0.45 + i * 0.12);
     const angle = planet.phase + t * planet.speed * 0.5 + u * planet.speed * 5;
     const r = planet.r * grown;
-    return {
-      ...planet,
-      grown,
-      angle,
-      at: [Math.cos(angle) * r, Math.sin(angle) * r * ORBIT_TILT] as Point,
-    };
+    const at: Point = [Math.cos(angle) * r, Math.sin(angle) * r * ORBIT_TILT];
+    return { ...planet, grown, angle, at };
   });
 
   for (const { r, grown, hue, angle } of bodies) {
