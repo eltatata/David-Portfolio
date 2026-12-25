@@ -1,3 +1,4 @@
+import { clamp, lerp, ramp, TAU } from '@/lib/math';
 import {
   buildAtlas,
   buildMatcher,
@@ -12,7 +13,7 @@ import {
 import { Grid } from './grid';
 import { HUES, HUE_OF_BITS, LEVELS } from './ink';
 import { Pen, type Box } from './pen';
-import { clamp, lerp, type SectionKey } from './score';
+import type { SectionKey } from './score';
 
 export interface Theme {
   family: string;
@@ -135,6 +136,7 @@ export class Engine {
     this.pool = [];
     this.final = new Grid(this.cols, this.rows);
     this.shown = new Grid(this.cols, this.rows);
+    // Matches no glyph, so the first frame draws every cell.
     this.shown.glyph.fill(OPEN - 1);
 
     let seed = 7;
@@ -334,10 +336,9 @@ export class Engine {
       const i = a[Math.floor((n * a.length) / total)];
       const j = b[Math.floor((n * b.length) / total)];
       const wait = noise[(n * 31) % noise.length] * 0.45;
-      const k = clamp((progress - wait) / 0.55);
-      const e = k * k * (3 - 2 * k);
+      const e = ramp(progress, wait, wait + 0.55);
       const arch = Math.sin(e * Math.PI) * rows * swell;
-      const turn = noise[(n * 17) % noise.length] * Math.PI * 2;
+      const turn = noise[(n * 17) % noise.length] * TAU;
       const ax = i % this.cols;
       const ay = (i / this.cols) | 0;
       const bx = j % this.cols;
@@ -375,7 +376,7 @@ export class Engine {
   }
 
   /** Dims the characters under text, and pushes most of them out. */
-  hush(areas: QuietArea[]) {
+  private hush(areas: QuietArea[]) {
     const { cols, rows, cell, cellH, final, noise } = this;
     const feather = this.compact ? 2.5 : 5;
     for (const [ax, ay, w, h, strength] of areas) {

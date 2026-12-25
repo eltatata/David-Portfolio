@@ -1,5 +1,6 @@
+import { clamp } from '@/lib/math';
 import type { Engine } from '../engine';
-import { clamp, CONTACT } from '../score';
+import { CONTACT } from '../score';
 import { network } from './network';
 
 /** Programming, data and AI: everything that was moving comes to rest. */

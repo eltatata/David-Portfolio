@@ -1,14 +1,13 @@
+import { random, TAU } from '@/lib/math';
 import type { Engine } from '../engine';
 import type { Pen } from '../pen';
 
 const COUNT = 420;
-const seeds = Array.from({ length: COUNT }, (_, i) => {
-  const n = (k: number) => {
-    const v = Math.sin((i + 1) * k) * 43758.5453;
-    return v - Math.floor(v);
-  };
-  return { angle: n(12.98) * Math.PI * 2, far: n(78.23), z: n(37.71) };
-});
+const PARTICLES = Array.from({ length: COUNT }, (_, i) => ({
+  angle: random(i, 12.98) * TAU,
+  far: random(i, 78.23),
+  z: random(i, 37.71),
+}));
 
 /**
  * Loose particles seen from inside, flying past as the camera goes deeper.
@@ -21,7 +20,7 @@ export function dust(pen: Pen, engine: Engine, depth: number, rush = 0) {
   const cy = box.y + box.h / 2;
   const reach = Math.max(width, height) * 0.16;
 
-  seeds.forEach(({ angle, far, z }, i) => {
+  PARTICLES.forEach(({ angle, far, z }, i) => {
     const at = (((z - depth * 0.42 - time * 0.012) % 1) + 1) % 1;
     const near = 1 - at;
     const r = (reach * (0.35 + far * 1.6)) / (at * 1.7 + 0.12);

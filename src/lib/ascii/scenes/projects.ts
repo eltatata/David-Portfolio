@@ -1,11 +1,11 @@
+import { clamp, plateau, ramp } from '@/lib/math';
 import type { Engine } from '../engine';
 import {
   cameraAt,
-  clamp,
   PROJECTS,
-  ramp,
+  PROJECTS_END as END,
+  PROJECTS_JOURNEY as JOURNEY,
   stopProgress,
-  window4,
 } from '../score';
 import { dust } from './dust';
 import { network } from './network';
@@ -13,8 +13,6 @@ import { PHENOMENA } from './phenomena';
 
 const BOX_W = 164;
 const BOX_H = 156;
-const JOURNEY = { ...PROJECTS, count: PROJECTS.count + 1 };
-const END = PROJECTS.intro + PROJECTS.step * PROJECTS.count + PROJECTS.finale;
 
 /** Size of something at a distance in stops: far is small, past is huge. */
 const zoomAt = (distance: number) => Math.exp(-distance * 2.1);
@@ -57,7 +55,7 @@ export function projects(engine: Engine, x: number) {
 
   engine.show(
     engine.paint('dust', (pen) => {
-      const quiet = 1 - 0.55 * window4(x, 0.5, 1, END - 1, END - 0.6);
+      const quiet = 1 - 0.55 * plateau(x, 0.5, 1, END - 1, END - 0.6);
       pen.ctx.globalAlpha = quiet;
       dust(pen, engine, Math.max(0, camera + 1), clamp(moving));
       pen.ctx.globalAlpha = 1;

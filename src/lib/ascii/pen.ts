@@ -1,3 +1,4 @@
+import { TAU } from '@/lib/math';
 import { ink, type Hue } from './ink';
 
 export interface Box {
@@ -91,7 +92,7 @@ export class Pen {
 
   disc(x: number, y: number, r: number, hue: Hue, value = 1) {
     this.ctx.beginPath();
-    this.ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
+    this.ctx.arc(x, y, Math.max(0, r), 0, TAU);
     this.ctx.fillStyle = ink(hue, value);
     this.ctx.fill();
   }
@@ -105,7 +106,7 @@ export class Pen {
     value = 1,
     width = 0.6,
     from = 0,
-    to = Math.PI * 2,
+    to = TAU,
     tilt = 0,
   ) {
     this.ctx.beginPath();

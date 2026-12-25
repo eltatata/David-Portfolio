@@ -1,3 +1,5 @@
+import { clamp, plateau, ramp } from '@/lib/math';
+
 /**
  * The score of the page: how many screens of scroll each section lasts and
  * what happens at every point. The DOM panels and the canvas scenes both read
@@ -6,8 +8,19 @@
 export const SECTIONS = ['about', 'experience', 'projects', 'contact'] as const;
 export type SectionKey = (typeof SECTIONS)[number];
 
+interface Journey {
+  intro: number;
+  step: number;
+  count: number;
+}
+
 export const ABOUT = { hold: 0.25, out: 0.85 };
+
 export const EXPERIENCE = { intro: 0.55, step: 1.25, count: 6, out: 0.9 };
+/** Where the last role has been read and the section starts to leave. */
+export const EXPERIENCE_END =
+  EXPERIENCE.intro + EXPERIENCE.step * EXPERIENCE.count;
+
 export const PROJECTS = {
   intro: 0.55,
   step: 1.35,
@@ -15,53 +28,31 @@ export const PROJECTS = {
   finale: 0.9,
   out: 0.9,
 };
+/** The projects, then the invitation to see the rest. */
+export const PROJECTS_JOURNEY: Journey = {
+  ...PROJECTS,
+  count: PROJECTS.count + 1,
+};
+/** Where the invitation has been read and the section starts to leave. */
+export const PROJECTS_END =
+  PROJECTS.intro + PROJECTS.step * PROJECTS.count + PROJECTS.finale;
+
 export const CONTACT = { gather: 1 };
 
 /** Scroll length of each section, in screens, on top of its own height. */
 export const LENGTH: Record<SectionKey, number> = {
   about: ABOUT.hold + ABOUT.out,
-  experience:
-    EXPERIENCE.intro + EXPERIENCE.step * EXPERIENCE.count + EXPERIENCE.out,
-  projects:
-    PROJECTS.intro +
-    PROJECTS.step * PROJECTS.count +
-    PROJECTS.finale +
-    PROJECTS.out,
+  experience: EXPERIENCE_END + EXPERIENCE.out,
+  projects: PROJECTS_END + PROJECTS.out,
   contact: CONTACT.gather,
 };
-
-/** Opacity of a section title, which is on stage until the first stop. */
-export const titleAt = (x: number) =>
-  window4(x, 0.04, TITLE_AT - 0.06, 0.42, 0.6);
 
 /** Position, inside a section, where its title is fully on screen. */
 export const TITLE_AT = 0.32;
 
-export const clamp = (value: number, min = 0, max = 1) =>
-  Math.min(max, Math.max(min, value));
-
-export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-
-/** Smoothstep of `value` between two edges. */
-export const ramp = (value: number, from: number, to: number) => {
-  const k = clamp((value - from) / (to - from));
-  return k * k * (3 - 2 * k);
-};
-
-/** Up between a and b, down between c and d. */
-export const window4 = (
-  value: number,
-  a: number,
-  b: number,
-  c: number,
-  d: number,
-) => ramp(value, a, b) * (1 - ramp(value, c, d));
-
-interface Journey {
-  intro: number;
-  step: number;
-  count: number;
-}
+/** Opacity of a section title, which is on stage until the first stop. */
+export const titleAt = (x: number) =>
+  plateau(x, 0.04, TITLE_AT - 0.06, 0.42, 0.6);
 
 const TRAVEL = 0.44;
 
@@ -90,3 +81,5 @@ export const stopCentre = (i: number, { intro, step }: Journey) =>
 /** Opacity of the text of stop `i` for a camera position. */
 export const presence = (camera: number, i: number) =>
   1 - ramp(Math.abs(camera - i), 0.04, 0.3);
+
+export { clamp, lerp, ramp, plateau as window4 } from '@/lib/math';

@@ -1,3 +1,5 @@
+import { clamp } from '@/lib/math';
+
 /**
  * Scenes paint with pure key colours, one per corner of the RGB cube, so the
  * hue of any pixel can be read back from three bits even after antialiasing.
@@ -40,13 +42,13 @@ export function ink(hue: Hue, value = 1): string {
     });
     cache.set(hue, shades);
   }
-  const step = Math.round(Math.min(1, Math.max(0, value)) * STEPS);
+  const step = Math.round(clamp(value) * STEPS);
   return shades[step];
 }
 
 /** Hue index for the three bits (blue, green, red) of a key colour. */
 export const HUE_OF_BITS = [
-  6,
+  HUES.indexOf('bone'),
   HUES.indexOf('ion'),
   HUES.indexOf('green'),
   HUES.indexOf('jade'),

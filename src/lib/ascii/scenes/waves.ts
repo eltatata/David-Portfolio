@@ -1,3 +1,4 @@
+import { TAU } from '@/lib/math';
 import type { Engine } from '../engine';
 import type { Hue } from '../ink';
 
@@ -17,6 +18,6 @@ export function waveAt(engine: Engine, index: number, x: number) {
   const { at, freq, amp } = WAVES[index];
   const cycles = engine.compact ? freq * 0.5 : freq;
   const swell = 0.55 + 0.45 * Math.sin(x / (width * 0.13) + time * 0.7);
-  const phase = (x / width) * cycles * Math.PI * 2 + time * 1.8;
+  const phase = (x / width) * cycles * TAU + time * 1.8;
   return height * (at + amp * swell * Math.sin(phase));
 }

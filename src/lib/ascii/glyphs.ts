@@ -1,3 +1,4 @@
+import { TAU } from '@/lib/math';
 import { HUES, LEVELS } from './ink';
 
 type Ctx = OffscreenCanvasRenderingContext2D;
@@ -28,7 +29,7 @@ function trace(c: Ctx, p: number[], close = false) {
 
 function ring(c: Ctx, y: number, r: number) {
   c.beginPath();
-  c.ellipse(0.5, y, r, r * 0.62, 0, 0, Math.PI * 2);
+  c.ellipse(0.5, y, r, r * 0.62, 0, 0, TAU);
   c.stroke();
 }
 
