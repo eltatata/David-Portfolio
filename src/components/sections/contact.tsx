@@ -1,18 +1,19 @@
 'use client';
 
-import React, { useRef } from 'react';
-import Link from 'next/link';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
 import { SiGithub } from 'react-icons/si';
 import { FaLinkedinIn } from 'react-icons/fa';
 import { Still } from '@/components/ascii/still';
+import { JourneySection } from '@/components/craft/journey-section';
 import { Footer } from '@/components/sections/footer';
 import { useJourney } from '@/hooks/use-journey';
-import { CONTACT, LENGTH, ramp } from '@/lib/ascii/score';
+import { CONTACT } from '@/lib/ascii/score';
 import { GITHUB_URL, LINKEDIN_URL } from '@/lib/info/profile';
+import { ramp } from '@/lib/math';
 
-const channels = [
+const CHANNELS = [
   {
     href: LINKEDIN_URL,
     icon: FaLinkedinIn,
@@ -35,24 +36,17 @@ export function Contact() {
     const arrived = ramp(x, 0, 0.5);
     return {
       camera: arrived - 1,
-      title: 0,
-      progress: () => 1,
       travel: () => 'none',
       frame: arrived,
     };
   });
 
   return (
-    <section
+    <JourneySection
       ref={root}
       id="contact"
-      className="journey"
-      style={
-        {
-          '--length': LENGTH.contact,
-          '--title-at': CONTACT.gather,
-        } as React.CSSProperties
-      }
+      section="contact"
+      titleAt={CONTACT.gather}
     >
       <div
         data-stage
@@ -82,8 +76,8 @@ export function Contact() {
             </p>
 
             <div className="mt-8 flex flex-col">
-              {channels.map((channel) => (
-                <Link
+              {CHANNELS.map((channel) => (
+                <a
                   key={channel.label}
                   href={channel.href}
                   target="_blank"
@@ -108,7 +102,7 @@ export function Contact() {
                       className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
                     />
                   </span>
-                </Link>
+                </a>
               ))}
             </div>
           </div>
@@ -118,6 +112,6 @@ export function Contact() {
           <Footer />
         </div>
       </div>
-    </section>
+    </JourneySection>
   );
 }

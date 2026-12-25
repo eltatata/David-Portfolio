@@ -1,26 +1,24 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Still } from '@/components/ascii/still';
+import { JourneySection } from '@/components/craft/journey-section';
 import { JourneyTitle } from '@/components/craft/journey-title';
 import { TechList } from '@/components/craft/tech-list';
 import { scrollToStop, useJourney } from '@/hooks/use-journey';
 import {
   cameraAt,
-  clamp,
   EXPERIENCE,
-  LENGTH,
+  EXPERIENCE_END as END,
   stopCentre,
   stopProgress,
   TITLE_AT,
   titleAt,
-  window4,
 } from '@/lib/ascii/score';
 import { getExperiences } from '@/lib/info/experience-info';
-import { cn } from '@/lib/utils';
-
-const END = EXPERIENCE.intro + EXPERIENCE.step * EXPERIENCE.count;
+import { clamp, plateau } from '@/lib/math';
+import { cn, twoDigits } from '@/lib/utils';
 
 export function Experience() {
   const { t } = useTranslation();
@@ -40,21 +38,16 @@ export function Experience() {
       title: titleAt(x),
       progress: (i) => stopProgress(x, i, EXPERIENCE),
       travel: (distance) => `translate3d(${distance * 16}vw,0,0)`,
-      frame: window4(x, 0.6, 0.95, END - 0.2, END + 0.1),
+      frame: plateau(x, 0.6, 0.95, END - 0.2, END + 0.1),
     };
   });
 
   return (
-    <section
+    <JourneySection
       ref={root}
       id="experience"
-      className="journey"
-      style={
-        {
-          '--length': LENGTH.experience,
-          '--title-at': TITLE_AT,
-        } as React.CSSProperties
-      }
+      section="experience"
+      titleAt={TITLE_AT}
     >
       <div data-stage className="stage">
         <div
@@ -81,7 +74,7 @@ export function Experience() {
 
             <header data-calm className="lg:max-w-[42vw]">
               <div className="type-label mb-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground lg:mb-3">
-                <span>{String(i + 1).padStart(2, '0')}</span>
+                <span>{twoDigits(i + 1)}</span>
                 <time>{item.period}</time>
                 {item.current ? (
                   <span className="bg-primary px-2 py-0.5 font-medium text-primary-foreground">
@@ -157,7 +150,7 @@ export function Experience() {
                   )}
                 >
                   <span className="block">
-                    {t('experience.counter')} {String(i + 1).padStart(2, '0')}
+                    {t('experience.counter')} {twoDigits(i + 1)}
                   </span>
                   <span className="block">{item.period}</span>
                   <span className="mt-1 line-clamp-2 block font-medium">
@@ -169,6 +162,6 @@ export function Experience() {
           </ol>
         </div>
       </div>
-    </section>
+    </JourneySection>
   );
 }

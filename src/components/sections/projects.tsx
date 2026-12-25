@@ -1,20 +1,19 @@
 'use client';
 
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
 import { SiGithub } from 'react-icons/si';
 import { Still } from '@/components/ascii/still';
+import { JourneySection } from '@/components/craft/journey-section';
 import { JourneyTitle } from '@/components/craft/journey-title';
 import { TechList } from '@/components/craft/tech-list';
 import { useJourney } from '@/hooks/use-journey';
 import {
   cameraAt,
-  clamp,
-  LENGTH,
-  PROJECTS,
+  PROJECTS_END as END,
+  PROJECTS_JOURNEY as JOURNEY,
   stopCentre,
   stopProgress,
   TITLE_AT,
@@ -22,10 +21,8 @@ import {
 } from '@/lib/ascii/score';
 import { GITHUB_URL } from '@/lib/info/profile';
 import { getProjects } from '@/lib/info/projects-info';
-
-/** The four projects, then the invitation to see the rest. */
-const JOURNEY = { ...PROJECTS, count: PROJECTS.count + 1 };
-const END = PROJECTS.intro + PROJECTS.step * PROJECTS.count + PROJECTS.finale;
+import { clamp } from '@/lib/math';
+import { twoDigits } from '@/lib/utils';
 
 export function Projects() {
   const { t } = useTranslation();
@@ -40,21 +37,15 @@ export function Projects() {
       progress: (i) => stopProgress(x, i, JOURNEY),
       // Forward, not sideways: what comes is small and what goes is large.
       travel: (distance) => `scale(${clamp(1 - distance * 0.5, 0.6, 1.5)})`,
-      frame: 0,
     };
   });
 
   return (
-    <section
+    <JourneySection
       ref={root}
       id="projects"
-      className="journey"
-      style={
-        {
-          '--length': LENGTH.projects,
-          '--title-at': TITLE_AT,
-        } as React.CSSProperties
-      }
+      section="projects"
+      titleAt={TITLE_AT}
     >
       <div data-stage className="stage">
         <div
@@ -97,12 +88,8 @@ export function Projects() {
                   />
                 </div>
 
-                <span
-                  className="type-label mt-4 mb-2 block lg:mt-5 text-muted-foreground"
-                  data-numeric
-                >
-                  {String(i + 1).padStart(2, '0')} /{' '}
-                  {String(projects.length).padStart(2, '0')}
+                <span className="type-label mt-4 mb-2 block lg:mt-5 text-muted-foreground">
+                  {twoDigits(i + 1)} / {twoDigits(projects.length)}
                 </span>
                 <h3 className="type-display type-display-md mb-3 text-primary">
                   {project.title}
@@ -114,7 +101,7 @@ export function Projects() {
 
                 <div className="mt-4 flex flex-wrap gap-2 lg:mt-5">
                   {project.link ? (
-                    <Link
+                    <a
                       href={project.link}
                       target="_blank"
                       rel="noreferrer"
@@ -125,9 +112,9 @@ export function Projects() {
                         className="h-3.5 w-3.5"
                         aria-hidden="true"
                       />
-                    </Link>
+                    </a>
                   ) : null}
-                  <Link
+                  <a
                     href={project.github}
                     target="_blank"
                     rel="noreferrer"
@@ -135,7 +122,7 @@ export function Projects() {
                   >
                     <SiGithub className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('projects.code')}
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
@@ -147,7 +134,7 @@ export function Projects() {
           data-stop={stopCentre(projects.length, JOURNEY)}
           className="panel gutter py-16 pinned:inset-x-0 pinned:top-16 pinned:bottom-12 pinned:flex pinned:items-end pinned:py-10 lg:pinned:left-auto lg:pinned:w-[46vw] lg:pinned:items-center"
         >
-          <Link
+          <a
             data-details
             href={GITHUB_URL}
             target="_blank"
@@ -165,9 +152,9 @@ export function Projects() {
                 aria-hidden="true"
               />
             </span>
-          </Link>
+          </a>
         </div>
       </div>
-    </section>
+    </JourneySection>
   );
 }

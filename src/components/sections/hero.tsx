@@ -1,16 +1,16 @@
 'use client';
 
-import React, { useRef } from 'react';
-import Link from 'next/link';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
 import { SiGithub } from 'react-icons/si';
 import { FaLinkedinIn } from 'react-icons/fa';
 import { Still } from '@/components/ascii/still';
+import { JourneySection } from '@/components/craft/journey-section';
 import { Magnetic } from '@/components/craft/magnetic';
 import { Marquee } from '@/components/craft/marquee';
 import { useJourney } from '@/hooks/use-journey';
-import { ABOUT, LENGTH } from '@/lib/ascii/score';
+import { ABOUT } from '@/lib/ascii/score';
 import { logosInfo } from '@/lib/info/logos-info';
 import { GITHUB_URL, LINKEDIN_URL } from '@/lib/info/profile';
 import { cn } from '@/lib/utils';
@@ -22,26 +22,15 @@ export function Hero() {
   const { t } = useTranslation();
   const root = useRef<HTMLElement>(null);
 
-  const display = t('about.display', { returnObjects: true }) as {
-    lines: string[];
-    accent: number;
-  };
+  const display = t('about.display', { returnObjects: true });
 
   useJourney('about', root, (x) => ({
     camera: x < ABOUT.hold * 0.6 ? 0 : (x - ABOUT.hold * 0.6) * 0.65,
-    title: 0,
-    progress: () => 1,
     travel: (distance) => `translate3d(0,${distance * 8}svh,0)`,
-    frame: 0,
   }));
 
   return (
-    <section
-      ref={root}
-      id="about-me"
-      className="journey"
-      style={{ '--length': LENGTH.about } as React.CSSProperties}
-    >
+    <JourneySection ref={root} id="about-me" section="about">
       <div data-stage data-stop={0} className="stage">
         <div
           data-panel
@@ -86,19 +75,18 @@ export function Hero() {
 
               <div className="mt-5 flex flex-wrap items-center gap-3 lg:mt-8">
                 <Magnetic>
-                  <Link
+                  <a
                     href="/docs/CV David Tabares Seguro 2025-3.pdf"
                     download
-                    prefetch={false}
                     className="type-label inline-flex h-12 items-center gap-2.5 bg-primary px-5 font-medium text-primary-foreground transition-colors hover:bg-foreground"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('about.downloadCV')}
-                  </Link>
+                  </a>
                 </Magnetic>
 
                 <Magnetic>
-                  <Link
+                  <a
                     href={LINKEDIN_URL}
                     target="_blank"
                     rel="noreferrer"
@@ -106,11 +94,11 @@ export function Hero() {
                     className={iconLink}
                   >
                     <FaLinkedinIn className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  </a>
                 </Magnetic>
 
                 <Magnetic>
-                  <Link
+                  <a
                     href={GITHUB_URL}
                     target="_blank"
                     rel="noreferrer"
@@ -118,7 +106,7 @@ export function Hero() {
                     className={iconLink}
                   >
                     <SiGithub className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  </a>
                 </Magnetic>
               </div>
             </div>
@@ -153,6 +141,6 @@ export function Hero() {
           </div>
         </div>
       </div>
-    </section>
+    </JourneySection>
   );
 }

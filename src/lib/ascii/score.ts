@@ -81,5 +81,3 @@ export const stopCentre = (i: number, { intro, step }: Journey) =>
 /** Opacity of the text of stop `i` for a camera position. */
 export const presence = (camera: number, i: number) =>
   1 - ramp(Math.abs(camera - i), 0.04, 0.3);
-
-export { clamp, lerp, ramp, plateau as window4 } from '@/lib/math';
