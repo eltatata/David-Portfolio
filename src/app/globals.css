@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+/* Only the code: classes named in docs and skills would end up in the CSS. */
+@import 'tailwindcss' source('..');
 
 /* Sections are pinned and travelled by scroll only here; everywhere else the
    page flows. PINNED in lib/motion/voyage.ts must say the same. */
@@ -11,9 +12,6 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-mono-code);
-  --font-mono: var(--font-mono-code);
-  --color-border: var(--border);
   --color-hairline: var(--hairline);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary-foreground: var(--primary-foreground);
@@ -31,9 +29,8 @@
 
   --muted-foreground: oklch(0.725 0.014 152);
 
-  --border: oklch(0.275 0.016 156);
   --hairline: oklch(0.305 0.018 156);
-  --ring: oklch(0.745 0.165 152);
+  --ring: var(--primary);
 
   /* Inks of the ASCII canvas. Green and bone run through every scene; the
      others belong to a theme: jade and vermilion are dancheong, amber and plum
@@ -48,10 +45,6 @@
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
   html {
     -webkit-text-size-adjust: 100%;
     color-scheme: dark;
@@ -79,11 +72,6 @@
   /* The target of an anchor takes the focus, but it is not a control. */
   [tabindex='-1']:focus-visible {
     outline: none;
-  }
-
-  time,
-  [data-numeric] {
-    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -118,7 +106,6 @@
     font-size: 0.75rem;
     line-height: 1.35;
     letter-spacing: 0.02em;
-    font-variant-numeric: tabular-nums;
 
     @media (width >= 110rem) {
       font-size: 0.875rem;
