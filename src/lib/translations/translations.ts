@@ -96,7 +96,6 @@ export const translations = {
       title: 'Projects',
       viewProject: 'More projects',
       label: 'Things I have built',
-      hint: 'Scroll to browse',
       live: 'Live site',
       code: 'Source code',
       items: {
@@ -254,7 +253,6 @@ export const translations = {
       title: 'Proyectos',
       viewProject: 'Mas proyectos',
       label: 'Lo que he construido',
-      hint: 'Desplaza para recorrer',
       live: 'Sitio en vivo',
       code: 'Código fuente',
       items: {
