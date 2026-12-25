@@ -80,6 +80,8 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 
 ## Next.js rules
 
+Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/` (search `llms.txt` there). It matches the installed version; trust it over memory or older examples.
+
 **Server vs client rendering**
 - Server Components are the default. Add `'use client'` only for state, effects, event handlers, browser APIs, or hooks that need them (`useTranslation`, GSAP).
 - Put the client boundary as low in the tree as possible. Keep `page.tsx` and `layout.tsx` as Server Components, and pass server content into client wrappers through `children`.
@@ -118,4 +120,4 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 
 ## Skills
 
-`.claude/skills/` is a copy of `.agents/skills/`: change both. Use the matching skill when a task falls in its area, notably `next-best-practices` for Next.js code and `impeccable` for interface work. Where a skill conflicts with this file or `/docs`, the project's rules win.
+`.claude/skills/` is a copy of `.agents/skills/`: change both. Use the matching skill when a task falls in its area, notably `impeccable` for interface work. Where a skill conflicts with this file or `/docs`, the project's rules win.
