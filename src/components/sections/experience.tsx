@@ -83,7 +83,7 @@ export function Experience() {
               <div className="type-label mb-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground lg:mb-3">
                 <span>{String(i + 1).padStart(2, '0')}</span>
                 <time>{item.period}</time>
-                {item.period.toLowerCase().includes('present') ? (
+                {item.current ? (
                   <span className="bg-primary px-2 py-0.5 font-medium text-primary-foreground">
                     {t('experience.current')}
                   </span>

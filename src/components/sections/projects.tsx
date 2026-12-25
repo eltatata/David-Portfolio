@@ -20,6 +20,7 @@ import {
   TITLE_AT,
   titleAt,
 } from '@/lib/ascii/score';
+import { GITHUB_URL } from '@/lib/info/profile';
 import { getProjects } from '@/lib/info/projects-info';
 
 /** The four projects, then the invitation to see the rest. */
@@ -148,7 +149,7 @@ export function Projects() {
         >
           <Link
             data-details
-            href="https://github.com/eltatata"
+            href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
             className="group inline-flex flex-col gap-4"

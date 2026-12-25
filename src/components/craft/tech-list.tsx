@@ -1,15 +1,8 @@
-import React from 'react';
-import type { TechStack } from '@/lib/interfaces';
-import { cn } from '@/lib/utils';
+import type { Tech } from '@/lib/interfaces';
 
-interface TechListProps {
-  items: TechStack[];
-  className?: string;
-}
-
-export function TechList({ items, className }: TechListProps) {
+export function TechList({ items }: { items: readonly Tech[] }) {
   return (
-    <div className={cn('flex flex-wrap gap-x-4 gap-y-1.5', className)}>
+    <div className="flex flex-wrap gap-x-4 gap-y-1.5">
       {items.map((tech) => (
         <span
           key={tech.name}

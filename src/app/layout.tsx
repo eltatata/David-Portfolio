@@ -1,10 +1,11 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { I18nProvider } from '@/components/providers/i18n-provider';
 import { SmoothScroll } from '@/components/providers/smooth-scroll';
+import { GITHUB_URL } from '@/lib/info/profile';
 import './globals.css';
 
 const jetbrainsMono = JetBrains_Mono({
@@ -14,18 +15,14 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const SITE_URL = 'https://david-portfolio-steel.vercel.app';
+const TITLE = 'David Tabares Seguro — Full Stack & AI Engineer';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: 'David Tabares Seguro — Full Stack & AI Engineer',
-    template: '%s · David Tabares Seguro',
-  },
+  title: TITLE,
   description:
     'Full Stack Software Engineer and AI Engineer with 3+ years of experience across Microsoft, Globant and Tres Pi. TypeScript, Node.js, React, Python, Azure and AWS — with Generative AI shipped to production.',
-  authors: [
-    { name: 'David Tabares Seguro', url: 'https://github.com/eltatata' },
-  ],
+  authors: [{ name: 'David Tabares Seguro', url: GITHUB_URL }],
   creator: 'David Tabares Seguro',
   keywords: [
     'Full Stack Engineer',
@@ -44,14 +41,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: SITE_URL,
-    title: 'David Tabares Seguro — Full Stack & AI Engineer',
+    title: TITLE,
     description:
       'Portfolio of a Full Stack and AI Engineer. Microsoft, Globant, Tres Pi. TypeScript, Python, Azure, AWS.',
     siteName: 'David Tabares Seguro',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'David Tabares Seguro — Full Stack & AI Engineer',
+    title: TITLE,
     description:
       'Portfolio of a Full Stack and AI Engineer. Microsoft, Globant, Tres Pi.',
   },
@@ -65,7 +62,7 @@ export const viewport: Viewport = {
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html lang="en">

@@ -1,6 +1,6 @@
-import { IconType } from 'react-icons';
+import type { IconType } from 'react-icons';
 
-export interface TechStack {
+export interface Tech {
   name: string;
   icon: IconType;
 }
@@ -10,7 +10,9 @@ export interface Experience {
   title: string;
   company: string;
   description: string[];
-  techStack: TechStack[];
+  techStack: readonly Tech[];
+  /** An ongoing role. */
+  current: boolean;
 }
 
 export interface Project {
@@ -19,5 +21,5 @@ export interface Project {
   image: string;
   link?: string;
   github: string;
-  techStack: TechStack[];
+  techStack: readonly Tech[];
 }

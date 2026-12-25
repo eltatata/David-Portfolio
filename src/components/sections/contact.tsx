@@ -10,16 +10,17 @@ import { Still } from '@/components/ascii/still';
 import { Footer } from '@/components/sections/footer';
 import { useJourney } from '@/hooks/use-journey';
 import { CONTACT, LENGTH, ramp } from '@/lib/ascii/score';
+import { GITHUB_URL, LINKEDIN_URL } from '@/lib/info/profile';
 
 const channels = [
   {
-    href: 'https://www.linkedin.com/in/david-tabares-seguro/',
+    href: LINKEDIN_URL,
     icon: FaLinkedinIn,
     label: 'LinkedIn',
     handle: 'david-tabares-seguro',
   },
   {
-    href: 'https://github.com/eltatata',
+    href: GITHUB_URL,
     icon: SiGithub,
     label: 'GitHub',
     handle: 'eltatata',

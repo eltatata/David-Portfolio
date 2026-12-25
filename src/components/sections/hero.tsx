@@ -12,6 +12,7 @@ import { Marquee } from '@/components/craft/marquee';
 import { useJourney } from '@/hooks/use-journey';
 import { ABOUT, LENGTH } from '@/lib/ascii/score';
 import { logosInfo } from '@/lib/info/logos-info';
+import { GITHUB_URL, LINKEDIN_URL } from '@/lib/info/profile';
 import { cn } from '@/lib/utils';
 
 const iconLink =
@@ -98,7 +99,7 @@ export function Hero() {
 
                 <Magnetic>
                   <Link
-                    href="https://www.linkedin.com/in/david-tabares-seguro/"
+                    href={LINKEDIN_URL}
                     target="_blank"
                     rel="noreferrer"
                     aria-label="LinkedIn"
@@ -110,7 +111,7 @@ export function Hero() {
 
                 <Magnetic>
                   <Link
-                    href="https://github.com/eltatata"
+                    href={GITHUB_URL}
                     target="_blank"
                     rel="noreferrer"
                     aria-label="GitHub"
@@ -136,14 +137,14 @@ export function Hero() {
               <Marquee speed={38}>
                 {logosInfo.map((logo) => (
                   <span
-                    key={logo.title}
+                    key={logo.name}
                     className="flex items-center gap-3 px-6 text-muted-foreground"
-                    title={logo.title}
+                    title={logo.name}
                   >
                     <span className="text-[1.25rem] leading-none">
-                      {logo.node}
+                      <logo.icon />
                     </span>
-                    <span className="type-label">{logo.title}</span>
+                    <span className="type-label">{logo.name}</span>
                     <ArrowUpRight className="ml-2 h-3 w-3 opacity-40" />
                   </span>
                 ))}
