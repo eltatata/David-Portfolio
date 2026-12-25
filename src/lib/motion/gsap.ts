@@ -9,8 +9,4 @@ export const EASE = {
   out: 'expo.out',
 } as const;
 
-export const DUR = {
-  base: 0.7,
-} as const;
-
 export { gsap, ScrollTrigger };
