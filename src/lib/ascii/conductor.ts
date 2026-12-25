@@ -2,13 +2,11 @@ import { gsap, ScrollTrigger } from '@/lib/motion/gsap';
 import { boxInStage } from '@/lib/motion/panels';
 import { voyage, whereabouts } from '@/lib/motion/voyage';
 import type { Layout, Theme } from './engine';
+import { addCanvas, openEntrance } from './entrance';
 import { HUES } from './ink';
 import { SECTIONS, type SectionKey } from './score';
 import type { FromWorker, ToWorker } from './worker';
 
-/** Seconds the butterfly takes from its first frame to a usable page. */
-const CURTAIN = 1.3;
-const HURRY = 0.18;
 /** Frames per second when nothing moves but the ambient drift. */
 const IDLE_FPS = 20;
 
@@ -43,13 +41,6 @@ function fontUrl(family: string): string | null {
   return null;
 }
 
-function addCanvas(host: HTMLElement) {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'block h-full w-full';
-  host.append(canvas);
-  return canvas;
-}
-
 function readLayout(host: HTMLElement): Layout {
   const { clientWidth: width, clientHeight: height } = host;
   const boxOf = (key: SectionKey) => {
@@ -78,64 +69,30 @@ export function conduct(host: HTMLElement) {
   let sentX = -1;
   const pointer = { x: 0, y: 0, energy: 0 };
 
-  // Whoever lands halfway down the page has no use for an entrance.
-  const root = document.documentElement;
-  const curtain = document.querySelector<HTMLElement>('[data-curtain]');
-  let opening =
-    curtain !== null && window.scrollY < 8 && !('open' in root.dataset);
-  let progress = 0;
-  let openedAt = 0;
-  let hurried = false;
-  let drawn = 0;
-  const hurry = () => {
-    hurried = true;
-  };
-  const skips = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
-  if (opening) {
-    for (const type of skips)
-      window.addEventListener(type, hurry, { passive: true });
-  } else {
-    root.dataset.open = '';
-  }
-
-  const canvas = addCanvas(host).transferControlToOffscreen();
-  const veil =
-    opening && curtain ? addCanvas(curtain).transferControlToOffscreen() : null;
+  const entrance = openEntrance();
+  const canvas = addCanvas(host);
   send(
     {
       type: 'start',
       canvas,
-      curtain: veil,
+      curtain: entrance.canvas,
       theme,
       font: fontUrl(theme.family),
       layout: readLayout(host),
     },
-    veil ? [canvas, veil] : [canvas],
+    entrance.canvas ? [canvas, entrance.canvas] : [canvas],
   );
 
-  const endOpening = () => {
-    opening = false;
-    root.dataset.open = '';
-    curtain?.replaceChildren();
-    for (const type of skips) window.removeEventListener(type, hurry);
-  };
+  const relayout = () => send({ type: 'layout', layout: readLayout(host) });
 
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
     if (data.type === 'ready') {
-      // The curtain gave up waiting: the page is already open.
-      if (curtain && getComputedStyle(curtain).visibility === 'hidden') {
-        endOpening();
-      }
-      if (opening) root.dataset.opening = '';
-      if (curtain) curtain.style.animation = 'none';
+      entrance.start();
       ready = true;
-      host.dataset.ready = '';
       return;
     }
     busy = false;
-    // The plain cover goes only when the butterfly is surely on screen, which
-    // is some frames after the worker says it has drawn it.
-    if (opening && curtain && ++drawn === 4) curtain.dataset.playing = '';
+    entrance.drawn();
   };
 
   const tick = (time: number) => {
@@ -143,17 +100,10 @@ export function conduct(host: HTMLElement) {
     const { section, x } = whereabouts();
     const position = SECTIONS.indexOf(section) * 100 + x;
     pointer.energy *= 0.95;
-    const still = position === sentX && pointer.energy < 0.02 && !opening;
+    const still =
+      position === sentX && pointer.energy < 0.02 && !entrance.active;
     if (still && time - sentAt < 1 / IDLE_FPS) return;
 
-    let veilAt: number | null = null;
-    if (opening) {
-      const now = performance.now() / 1000;
-      if (!openedAt) openedAt = now;
-      progress += (now - openedAt) / (hurried ? HURRY : CURTAIN);
-      openedAt = now;
-      veilAt = Math.min(1, progress);
-    }
     busy = true;
     sentAt = time;
     sentX = position;
@@ -165,10 +115,9 @@ export function conduct(host: HTMLElement) {
         x,
         pointer: [pointer.x, pointer.y, pointer.energy],
         quiet: [...voyage.quiet.values()],
-        curtain: veilAt,
+        curtain: entrance.advance(),
       },
     });
-    if (veilAt === 1) endOpening();
   };
   gsap.ticker.add(tick);
 
@@ -180,18 +129,15 @@ export function conduct(host: HTMLElement) {
   };
   window.addEventListener('pointermove', onPointer, { passive: true });
 
-  const relayout = () => send({ type: 'layout', layout: readLayout(host) });
   ScrollTrigger.addEventListener('refresh', relayout);
 
   return () => {
     gsap.ticker.remove(tick);
     ScrollTrigger.removeEventListener('refresh', relayout);
     window.removeEventListener('pointermove', onPointer);
-    for (const type of skips) window.removeEventListener(type, hurry);
+    entrance.release();
     worker.terminate();
     host.replaceChildren();
-    delete host.dataset.ready;
-    curtain?.replaceChildren();
   };
 }
 
@@ -207,7 +153,7 @@ export function exhibit() {
     if (!section) return;
     slot.replaceChildren();
     const { clientWidth: width, clientHeight: height } = slot;
-    const canvas = addCanvas(slot).transferControlToOffscreen();
+    const canvas = addCanvas(slot);
     const box = { x: 0, y: 0, w: width, h: height };
     const message: ToWorker = {
       type: 'still',
