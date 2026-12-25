@@ -81,11 +81,23 @@ src/
 
 Key files: chat API `src/app/api/chat/route.ts` · vector store `src/database/db-connection.ts` · ingest `src/scripts/ingest-data.ts` · design system `src/app/globals.css` · i18n `src/lib/translations/`.
 
-Project documentation lives in `docs/`:
+## Documentation
 
-- `docs/ARCHITECTURE.md` — page composition, styling, motion, content and i18n
-- `docs/RAG_PIPELINE.md` — ingest, vector store and chat route
-- `docs/PRODUCT.md` and `docs/DESIGN.md` — govern any UI work; read both before changing anything visual
+Start with the architecture; it links to everything else.
+
+| Document | Covers |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | System diagram, routes, folder map |
+| [Sections](docs/SECTIONS.md) | What each section shows and how it behaves |
+| [Frontend](docs/FRONTEND.md) | Providers, theme, styling, motion, shared components |
+| [Content and i18n](docs/CONTENT_I18N.md) | Changing copy, roles, projects or the CV |
+| [Backend](docs/BACKEND.md) | Chat API, database, environment variables |
+| [RAG pipeline](docs/RAG_PIPELINE.md) | Ingest, retrieval, agent and persona |
+| [Dependencies](docs/DEPENDENCIES.md) | What each package is for |
+| [Development](docs/DEVELOPMENT.md) | Setup, checks, deployment, troubleshooting |
+| [Known issues](docs/KNOWN_ISSUES.md) | Verified gaps and how to approach them |
+| [Product](docs/PRODUCT.md) | Audience, positioning, what may be claimed |
+| [Design](docs/DESIGN.md) | Visual system and its rules |
 
 ## Notes
 
