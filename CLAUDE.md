@@ -23,8 +23,15 @@ Read the relevant document **before** working in its area, and update it in the 
 
 | Document | Read it before… |
 |---|---|
-| `docs/ARCHITECTURE.md` | touching page composition, styling, motion, content or i18n |
-| `docs/RAG_PIPELINE.md` | touching the chat route, chat UI, vector store or ingest |
+| `docs/ARCHITECTURE.md` | starting on an unfamiliar area; it maps the system and every other document |
+| `docs/SECTIONS.md` | changing what a page section or the navbar shows or does |
+| `docs/FRONTEND.md` | touching providers, theme, styling, motion or shared components |
+| `docs/CONTENT_I18N.md` | changing copy, roles, projects, the CV or translations |
+| `docs/BACKEND.md` | touching the API contract, database connection or environment variables |
+| `docs/RAG_PIPELINE.md` | touching the agent, prompt, retrieval, embeddings or ingest |
+| `docs/DEPENDENCIES.md` | adding, upgrading or removing a package |
+| `docs/DEVELOPMENT.md` | setting up, verifying, deploying or troubleshooting |
+| `docs/KNOWN_ISSUES.md` | fixing a bug, or relying on behaviour that looks wrong |
 | `docs/PRODUCT.md` | writing copy or changing what the page claims; lists what must never be invented |
 | `docs/DESIGN.md` | any visual change; its Do's/Don'ts are binding |
 
