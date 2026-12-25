@@ -25,7 +25,8 @@ Read the relevant document **before** working in its area, and update it in the 
 |---|---|
 | `docs/ARCHITECTURE.md` | starting on an unfamiliar area; it maps the system and every other document |
 | `docs/SECTIONS.md` | changing what a page section or the navbar shows or does |
-| `docs/FRONTEND.md` | touching providers, theme, styling, motion or shared components |
+| `docs/FRONTEND.md` | touching providers, styling, motion or shared components |
+| `docs/ASCII_ENGINE.md` | touching the canvas, a scene or the length of a section |
 | `docs/CONTENT_I18N.md` | changing copy, roles, projects, the CV or translations |
 | `docs/BACKEND.md` | touching the API contract, database connection or environment variables |
 | `docs/RAG_PIPELINE.md` | touching the agent, prompt, retrieval, embeddings or ingest |
@@ -50,10 +51,11 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 | `src/components/sections/` | Page sections, one per file |
 | `src/components/navbar/`, `providers/` | Navigation; app-wide client providers |
 | `src/components/craft/` | Reusable composition and motion primitives |
+| `src/components/ascii/` | The ASCII canvas and its still pictures |
 | `src/components/kokonutui/` | Vendored from the registry; edit only when necessary |
 | `src/database/` | The one shared Mongo client and vector store. Server only |
 | `src/hooks/` | Reusable client hooks |
-| `src/lib/` | Content data, types, translations, motion config, pure helpers |
+| `src/lib/` | Content data, types, translations, motion config, the ASCII engine, pure helpers |
 | `src/scripts/` | CLI scripts run with bun, never imported by the app |
 | `src/docs/` | The résumé PDF the RAG ingests. Not documentation |
 
@@ -112,7 +114,7 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 ## Project invariants
 
 - New copy ships in **both** `en` and `es`; a missing key renders the raw key path.
-- Every UI change works in dark and light themes, on mobile, and by keyboard.
+- The site has one theme, dark. Every UI change works on mobile, by keyboard and with reduced motion.
 - GSAP is the motion system. Every animation is gated on `prefers-reduced-motion` and cleans up after itself.
 - Use the existing design tokens and `type-*` classes; no hard-coded colors.
 - Never invent portfolio facts such as metrics, testimonials or certifications.

@@ -11,8 +11,8 @@ One statically prerendered page plus one streaming endpoint. The page is a stack
 ```mermaid
 flowchart LR
   subgraph Browser
-    Page["Page: navbar + 6 sections"]
-    Chat["David AI section<br/>useChat"]
+    Page["Page: navbar, sections<br/>and ASCII canvas"]
+    Chat["David AI section<br/>useChat (hidden)"]
   end
   subgraph Vercel["Next.js on Vercel"]
     Static["/ (static)"]
@@ -43,21 +43,20 @@ There are no Server Actions, middleware or dynamic segments.
 
 ## Page composition
 
-`src/app/page.tsx` renders `Navbar`, then `<main id="main">` with `Hero → Experience → Projects → DavidAI → (Contact + Footer)`. The last two share one `.on-brand .grain` wrapper, so they read as a single emerald field.
+`src/app/page.tsx` renders `AsciiStage` (the canvas behind everything) and `Navbar`, then `<main id="main">` with `Hero → Experience → Projects → Contact`. The footer is inside Contact. `DavidAI` goes between Projects and Contact when `SHOW_DAVID_AI` is on; it is off now.
 
 `src/app/layout.tsx` wraps the page:
 
 ```
 <html lang="en">
-  ThemeProvider            next-themes, class strategy, dark by default
-    I18nProvider           importing it initialises i18next
-      SmoothScroll         Lenis + ScrollTrigger; renders nothing
-      skip link → #main
-      {children}
-      Analytics, SpeedInsights
+  I18nProvider           importing it initialises i18next
+    SmoothScroll         Lenis + ScrollTrigger; renders nothing
+    skip link → #main
+    {children}
+  Analytics, SpeedInsights   only on Vercel
 ```
 
-It also owns the two fonts, the metadata (title, description, OpenGraph, Twitter) and `viewport.themeColor`.
+It also owns the font, the metadata (title, description, OpenGraph, Twitter) and the viewport colours.
 
 ## Server and client boundary
 
@@ -71,14 +70,17 @@ It also owns the two fonts, the metadata (title, description, OpenGraph, Twitter
 |---|---|---|
 | `src/app/` | Layout, page, `globals.css`, `api/chat/route.ts` | This file, `BACKEND.md` |
 | `src/components/sections/` | `hero`, `experience`, `projects`, `david-ai`, `contact`, `footer` | `SECTIONS.md` |
-| `src/components/navbar/` | `navbar`, `language-switcher`, `animated-theme-toggler` | `FRONTEND.md` |
-| `src/components/providers/` | Theme, i18n, smooth scroll | `FRONTEND.md` |
-| `src/components/craft/` | `Reveal`, `SplitText`, `Magnetic`, `Marquee`, `SectionHeader` | `FRONTEND.md` |
-| `src/components/kokonutui/` | Vendored `background-paths`, `ai-text-loading`, `sliced-text` | `FRONTEND.md` |
-| `src/hooks/` | `use-auto-resize-textarea` (chat composer) | `FRONTEND.md` |
+| `src/components/navbar/` | `navbar`, `language-switcher` | `FRONTEND.md` |
+| `src/components/providers/` | i18n, smooth scroll | `FRONTEND.md` |
+| `src/components/craft/` | `Magnetic`, `Marquee`, `JourneyTitle`, `TechList`, `Reveal`, `SplitText`, `SectionHeader` | `FRONTEND.md` |
+| `src/components/ascii/` | `AsciiStage`, the canvas; `Still`, a scene as a picture | `ASCII_ENGINE.md` |
+| `src/components/kokonutui/` | Vendored `background-paths`, `ai-text-loading` | `FRONTEND.md` |
+| `src/hooks/` | `use-journey` (pinned sections), `use-auto-resize-textarea` (chat composer) | `FRONTEND.md` |
 | `src/lib/info/` | Experience, projects and logo data | `CONTENT_I18N.md` |
 | `src/lib/translations/` | i18next setup and all EN/ES copy | `CONTENT_I18N.md` |
-| `src/lib/motion/gsap.ts` | GSAP registration, `EASE`, `DUR` | `FRONTEND.md` |
+| `src/lib/motion/` | GSAP registration, `EASE`, `DUR`; the state and text of the journey | `FRONTEND.md` |
+| `src/lib/ascii/` | The score, the drawing engine and the scenes | `ASCII_ENGINE.md` |
+| `src/lib/sections.ts` | Order of the sections and the David AI switch | `SECTIONS.md` |
 | `src/lib/interfaces.ts`, `utils.ts` | `Experience`, `Project`, `TechStack` types; `cn()` | `CONTENT_I18N.md`, `FRONTEND.md` |
 | `src/database/` | Shared Mongo client and vector store | `BACKEND.md` |
 | `src/scripts/` | `ingest-data.ts` | `RAG_PIPELINE.md` |
@@ -93,6 +95,7 @@ Imports point one way: `app → components → hooks / lib`, and `app/api → da
 |---|---|
 | What does each section show, and how does it behave? | `SECTIONS.md` |
 | How do providers, styling, motion and shared components work? | `FRONTEND.md` |
+| How does the ASCII canvas work, and how do I add a scene? | `ASCII_ENGINE.md` |
 | How do I change copy, a job, a project or the CV? | `CONTENT_I18N.md` |
 | What is the API contract, and how does it fail? | `BACKEND.md` |
 | How does the AI answer, and how do I re-ingest the résumé? | `RAG_PIPELINE.md` |
