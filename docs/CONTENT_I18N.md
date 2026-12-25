@@ -41,7 +41,7 @@ Some strings are not translated today: the "Language" and "Sections" labels, the
 
 ### Change copy
 
-Edit the key under both `en` and `es`. Spanish usually runs longer, so check headlines and buttons on mobile.
+Edit the key under both `en` and `es`. Spanish usually runs longer, so check headlines and buttons on mobile. The hero headline is sized so that its second line, 15 characters, fits a phone without wrapping.
 
 ### Add a role
 
@@ -51,7 +51,7 @@ Roles are numbered newest first: `job1` is the most recent.
 2. If the job title is new, add it as a key directly under `experience`, in both languages.
 3. In `experience-info.ts`, add the entry at the top of `ROLES` and renumber the `jobN` references below it.
 4. For an ongoing role, end `period` with `Present` / `Presente` and set `current: true`, which shows the "Current" badge. Close the previous role if it ended.
-5. Update the evidence list in `PRODUCT.md`.
+5. Update the evidence list in `PRODUCT.md` and the employers named in the descriptions of `src/app/layout.tsx`.
 6. Change `EXPERIENCE.count` in `src/lib/ascii/score.ts` and add the role's instrument in the same position (see "Change or add a scene" in `ASCII_ENGINE.md`). In `experience.tsx`, the index has one column per role: change `grid-cols-6`.
 7. Update the CV (below), or it will contradict the page.
 
