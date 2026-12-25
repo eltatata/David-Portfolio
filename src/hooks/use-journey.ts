@@ -1,9 +1,10 @@
 import type { RefObject } from 'react';
 import { useGSAP } from '@gsap/react';
+import { clamp } from '@/lib/math';
 import { gsap } from '@/lib/motion/gsap';
 import { Cast, type Cue } from '@/lib/motion/panels';
 import { PINNED, scrollToY, voyage } from '@/lib/motion/voyage';
-import { clamp, LENGTH, SECTIONS, type SectionKey } from '@/lib/ascii/score';
+import { LENGTH, type SectionKey } from '@/lib/ascii/score';
 
 /**
  * Ties a pinned section to the scroll. `score` turns a position, in screens
@@ -26,12 +27,7 @@ export function useJourney(
 
         const move = () => {
           cast.place(score(at.x));
-          // Worked out from every section each time, so it is right after any
-          // jump, whatever the order in which the sections catch up.
           voyage.at[section] = at.x;
-          voyage.section =
-            SECTIONS.findLast((key) => voyage.at[key] > 0) ?? SECTIONS[0];
-          voyage.x = voyage.at[voyage.section];
         };
 
         gsap.to(at, {
@@ -64,8 +60,6 @@ export function useJourney(
           element.removeEventListener('focusin', follow);
           cast.release();
           voyage.at[section] = 0;
-          voyage.section = SECTIONS[0];
-          voyage.x = 0;
         };
       });
       return () => mm.revert();

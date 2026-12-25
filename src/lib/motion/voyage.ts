@@ -1,6 +1,6 @@
 import type Lenis from 'lenis';
 import type { QuietArea } from '@/lib/ascii/engine';
-import type { SectionKey } from '@/lib/ascii/score';
+import { SECTIONS, type SectionKey } from '@/lib/ascii/score';
 
 /**
  * Where the page is pinned. It must say the same as the `pinned` variant in
@@ -14,17 +14,24 @@ export const PINNED =
  * scroll position and the canvas reads it once per frame.
  */
 export const voyage: {
+  /** Position inside every section, in screens. */
   at: Record<SectionKey, number>;
-  section: SectionKey;
-  x: number;
+  /** Where text needs the canvas to be calm. */
   quiet: Map<string, QuietArea>;
 } = {
-  /** Position inside every section, in screens. */
   at: { about: 0, experience: 0, projects: 0, contact: 0 },
-  section: 'about',
-  x: 0,
   quiet: new Map(),
 };
+
+/**
+ * The section on stage and the position inside it. Worked out from all of them
+ * each time, so it is right after any jump, whatever the order in which the
+ * sections catch up.
+ */
+export function whereabouts() {
+  const section = SECTIONS.findLast((key) => voyage.at[key] > 0) ?? SECTIONS[0];
+  return { section, x: voyage.at[section] };
+}
 
 let lenis: Lenis | null = null;
 

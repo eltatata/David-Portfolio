@@ -1,6 +1,6 @@
 import { gsap, ScrollTrigger } from '@/lib/motion/gsap';
 import { boxInStage } from '@/lib/motion/panels';
-import { voyage } from '@/lib/motion/voyage';
+import { voyage, whereabouts } from '@/lib/motion/voyage';
 import type { Layout, Theme } from './engine';
 import { HUES } from './ink';
 import { SECTIONS, type SectionKey } from './score';
@@ -140,7 +140,8 @@ export function conduct(host: HTMLElement) {
 
   const tick = (time: number) => {
     if (!ready || busy || document.hidden) return;
-    const position = SECTIONS.indexOf(voyage.section) * 100 + voyage.x;
+    const { section, x } = whereabouts();
+    const position = SECTIONS.indexOf(section) * 100 + x;
     pointer.energy *= 0.95;
     const still = position === sentX && pointer.energy < 0.02 && !opening;
     if (still && time - sentAt < 1 / IDLE_FPS) return;
@@ -160,8 +161,8 @@ export function conduct(host: HTMLElement) {
       type: 'frame',
       frame: {
         time,
-        section: voyage.section,
-        x: voyage.x,
+        section,
+        x,
         pointer: [pointer.x, pointer.y, pointer.energy],
         quiet: [...voyage.quiet.values()],
         curtain: veilAt,
