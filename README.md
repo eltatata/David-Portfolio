@@ -8,7 +8,7 @@ Single-page portfolio built with Next.js 16 + React 19 on Bun. Monumental variab
 
 - **David AI (RAG)** — LangChain v1 / LangGraph agent (`gpt-4o`) over MongoDB Atlas Vector Search with OpenAI embeddings, streamed into the UI with the AI SDK.
 - **Motion system** — GSAP + ScrollTrigger with Lenis smooth scroll: pinned horizontal projects track, scroll-driven reveals, magnetic hovers. Every animation is gated on `prefers-reduced-motion`.
-- **EN/ES i18n** — i18next with browser detection, a language switcher, and `localStorage` persistence. All copy ships in both languages.
+- **EN/ES i18n** — i18next with a language switcher. All copy ships in both languages.
 - **Dark / light theme** — `next-themes` over a narrow OKLCH token set, fully resolved in both modes.
 - Vercel Analytics + Speed Insights.
 
@@ -26,7 +26,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · GSAP + L
 bun install
 ```
 
-2. Env vars — copy `.env.template` → `.env.local`
+2. Env vars — copy `.env.template` → `.env`
 
 ```bash
 OPENAI_API_KEY=your_openai_api_key
