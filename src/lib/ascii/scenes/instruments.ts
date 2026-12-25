@@ -314,7 +314,7 @@ const PATTERNS = [
 /** Drum machine: sixteen pads, a step sequencer and its running light. */
 const drums: Instrument = (pen, t, u) => {
   pen.panel(-80, -54, 160, 108, 'bone', 0.62, 0, 4, 0.8);
-  const step = Math.floor(t * 6 + u * 32) % 16;
+  const step = Math.floor(t * 3 + u * 16) % 16;
 
   pen.panel(-73, -47, 60, 20, 'amber', 0.85, 0.1, 0, 0.6);
   for (let i = 0; i < 14; i++) {
@@ -323,7 +323,7 @@ const drums: Instrument = (pen, t, u) => {
     pen.rect(-70 + i * 4, -30 - h, 2.4, h, 'amber', 0.95);
   }
   for (let i = 0; i < 4; i++) {
-    knob(pen, -66 + i * 15.4, -14, 5.6, wobble(t, i * 1.3), 'vermilion');
+    knob(pen, -66 + i * 15.4, -14, 5.6, wobble(t * 0.5, i * 1.3), 'vermilion');
   }
   for (let i = 0; i < 4; i++) {
     const x = -66 + i * 15.4;
@@ -336,7 +336,14 @@ const drums: Instrument = (pen, t, u) => {
       0.4,
       0.4,
     );
-    pen.rect(x - 4, 18 - 15 * wobble(t * 0.8 + u * 5, i), 8, 4.6, 'bone', 0.95);
+    pen.rect(
+      x - 4,
+      18 - 15 * wobble(t * 0.4 + u * 2.5, i),
+      8,
+      4.6,
+      'bone',
+      0.95,
+    );
   }
 
   for (let row = 0; row < 4; row++) {
