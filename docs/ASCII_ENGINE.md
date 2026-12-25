@@ -7,7 +7,8 @@ How the canvas behind the page works: the timeline it follows, how a drawing bec
 | File in `src/lib/ascii/` | Role |
 |---|---|
 | `score.ts` | The timeline: how many screens each section lasts and what happens where. Pure functions shared by the text and the canvas |
-| `conductor.ts` | Main thread. Creates the canvases, reads tokens and font, sends one frame per tick and runs the entrance |
+| `conductor.ts` | Main thread. Creates the worker, reads tokens and font and sends one frame per tick |
+| `entrance.ts` | Main thread. When the butterfly plays, how long it lasts and what skips it |
 | `worker.ts` | Web Worker. Receives frames and draws them. Loads each scene when it is needed and the next one ahead of time |
 | `engine.ts` | Paints, moves and shows grids of characters |
 | `pen.ts` | What scenes draw with: lines, shapes, arcs, in the units of a box |
@@ -38,9 +39,9 @@ A frame costs between 2 and 7 ms of worker time at 1440×900, and none of it is 
 
 ## The entrance
 
-The butterfly (`scenes/butterfly.ts`) is drawn on a second canvas, inside the hero's `data-curtain`, and only when the page loads at the top. `CURTAIN` in `conductor.ts` is its length and `HURRY` the most that is left of it after a scroll, click or key.
+The butterfly (`scenes/butterfly.ts`) is drawn on a second canvas, inside the hero's `data-curtain`, and only when the page loads at the top. `CURTAIN` in `entrance.ts` is its length and `HURRY` the most that is left of it after a scroll, click or key.
 
-The conductor marks its state on `<html>` and `globals.css` does the rest: `data-opening` hides the `veiled` and `curtained` text while the wings move, and `data-open` brings it back. If the script is late, CSS animations open the page by themselves at 2.2 s.
+`openEntrance` marks its state on `<html>` and `globals.css` does the rest: `data-opening` hides the `veiled` and `curtained` text while the wings move, and `data-open` brings it back. If the script is late, CSS animations open the page by themselves at 2.2 s.
 
 ## Transitions
 
@@ -48,7 +49,7 @@ Scenes don't fade. The engine offers:
 
 - `scatter(grid, amount, direction)`: the characters let go and drift.
 - `morph(from, to, progress)`: the characters of one picture fly to the places of another.
-- Each instrument lets go in its own way (`EXITS` in `scenes/experience.ts`), and the last one unwinds its tape into the stars of Projects.
+- Each instrument lets go in its own way (its `exit` in `STUDIO`, `scenes/experience.ts`), and the last one unwinds its tape into the stars of Projects.
 - `cut(grid)`: opens the canvas wherever the grid was painted in `ion`, which is how the butterfly uncovers the page.
 
 All of them depend only on the position, so they run backwards when the visitor scrolls up.
@@ -63,7 +64,9 @@ A scene is a function `(engine, x) => void`, where `x` is the position in screen
 
 - **Place it:** the figure's box is the element with `data-figure` in the section. Read it from `engine.boxes`.
 - **Draw it** in its own units with `pen.fit(box, width, height, draw)`. Then it works in every format.
-- **An instrument or a phenomenon** goes in `scenes/instruments.ts` or `scenes/phenomena.ts`, in the order of the page. Their number must match `count` in `score.ts`. An instrument also needs its place in `EXITS`, without which the scene fails, and in `ECHOES` (`null` if it makes no rings), both in `scenes/experience.ts`.
-- **A new pinned section** needs its key in `SECTIONS` and `LENGTH` (`score.ts`), a loader in `worker.ts`, its box in both functions of `conductor.ts`, a start in `voyage.at` and a call to `useJourney`.
+- **An instrument** is drawn in `scenes/instruments.ts` and gets its place in `STUDIO` (`scenes/experience.ts`), with how it lets go (`exit`) and, if it makes rings, its `echo`.
+- **A phenomenon** is drawn in `scenes/phenomena.ts` and gets its place in `PHENOMENA`, in the same file.
+- Both lists follow the order of the page, and their length must match `count` in `score.ts`.
+- **A new pinned section** needs its key in `SECTIONS` and `LENGTH` (`score.ts`), a loader in `worker.ts`, its box in both functions of `conductor.ts`, a start in `voyage.at`, and a `JourneySection` with a call to `useJourney`.
 - **A longer or shorter section** is a change in `score.ts` and nowhere else.
 - Check it at the five sizes, scrolling up as well as down, and with reduced motion, where the scene is drawn once at the `at` of its `Still`.

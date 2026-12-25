@@ -8,7 +8,7 @@ What each part of the page shows, where its content comes from and how it behave
 | 1 | Hero | `#about-me` | `sections/hero.tsx` | `about` | `logosInfo` |
 | 2 | Experience | `#experience` | `sections/experience.tsx` | `experience` | `getExperiences(t)` |
 | 3 | Projects | `#projects` | `sections/projects.tsx` | `projects` | `getProjects(t)` |
-| 4 | Contact | `#contact` | `sections/contact.tsx` | `contact` | `channels` in the file |
+| 4 | Contact | `#contact` | `sections/contact.tsx` | `contact` | `CHANNELS` in the file |
 | 5 | Footer | – | `sections/footer.tsx` | `footer` | – |
 
 Anchors are a contract: the navbar, the footer's "back to top" link and the scroll handler all depend on them. The hero's anchor is `about-me`, not `hero`.
@@ -24,7 +24,7 @@ The page is pinned when scripting is on, motion is allowed and the window is at 
 Fixed 64px header with three blocks: the name, the section links and the language switcher. From `lg` up they sit in a `1fr auto 1fr` grid, so the links stay centered on the page however wide the side blocks are, and those keep the same gutter at each edge.
 
 - **Active link:** the last section whose start has been passed. A pinned section starts when it reaches the top; on a page that flows, when it crosses 45% of the viewport.
-- **Below `lg`:** the links move into a full-screen `role="dialog"` menu. It locks body scroll, traps Tab, closes on Escape or link click, and returns focus to the element that opened it.
+- **Below `lg`:** the links move into a full-screen `role="dialog"` menu. It locks body scroll, traps Tab, and closes on Escape or link click. Escape returns the focus to the button that opened it; a link takes it to its section. It lives in `mobile-menu.tsx`.
 - **Adding a section:** give it an `id`, add `{ key, id }` to `NAV_ITEMS` in `src/lib/sections.ts`, and add `nav.<key>` in both languages. If it is pinned, it also needs a scene; see `ASCII_ENGINE.md`.
 
 ## Hero
@@ -37,11 +37,11 @@ The headline, a short pitch, the CV download, LinkedIn and GitHub links, and a m
 
 ## Experience
 
-Six roles, newest first, each with its own instrument in the order of `INSTRUMENTS`: synthesizer, oscilloscope, modular, drum machine, vocoder and tape recorder. One cable joins them.
+Six roles, newest first, each with its own instrument in the order of `STUDIO`: synthesizer, oscilloscope, modular, drum machine, vocoder and tape recorder. One cable joins them.
 
 - **From `lg` up, when pinned:** an index along the bottom lists every company; clicking an entry travels to it.
 - **Below `lg`:** there is no index. The instrument has the stage first and the details follow. It always keeps some room of its own; details that don't fit scroll in theirs.
-- The "Current" badge appears when `period` contains `present`, ignoring case. That also matches the Spanish `Presente`, so keep one of those words in the text of an ongoing role.
+- The "Current" badge appears in the roles marked `current` in `experience-info.ts`.
 - React keys use `company`, so two roles at the same company need a different key.
 
 ## Projects
@@ -56,7 +56,7 @@ Four projects and a closing panel that links to GitHub, travelled in depth. Each
 
 A short invitation and two large rows, LinkedIn and GitHub, next to a network that calms down as they arrive. There is no form, and the email address is not on the page: it appears only in the CV.
 
-To add a channel, add an entry to `channels`. Labels and handles are not translated.
+To add a channel, add an entry to `CHANNELS`. Labels and handles are not translated.
 
 ## Footer
 
