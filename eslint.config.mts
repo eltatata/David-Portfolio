@@ -17,17 +17,14 @@ export default defineConfig([
       'next-env.d.ts',
     ],
   },
-  {
-    files: ['**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    plugins: { js },
-    extends: ['js/recommended'],
-  },
-  {
-    files: ['**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    languageOptions: { globals: globals.browser },
-  },
+  js.configs.recommended,
   tseslint.configs.recommended,
   pluginReact.configs.flat.recommended,
+  pluginReact.configs.flat['jsx-runtime'],
   eslintPluginPrettierRecommended,
-  { rules: { 'react/prop-types': 'off' } },
+  {
+    languageOptions: { globals: globals.browser },
+    settings: { react: { version: '19' } },
+    rules: { 'react/prop-types': 'off' },
+  },
 ]);

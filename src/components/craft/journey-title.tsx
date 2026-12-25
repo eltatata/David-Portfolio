@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface JourneyTitleProps {
   title: string;
   legend: string;

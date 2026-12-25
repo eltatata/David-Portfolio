@@ -1,4 +1,3 @@
-import React from 'react';
 import type { SectionKey } from '@/lib/ascii/score';
 import { cn } from '@/lib/utils';
 

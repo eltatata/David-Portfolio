@@ -1,4 +1,3 @@
-import React from 'react';
 import { AsciiStage } from '@/components/ascii/ascii-stage';
 import { Navbar } from '@/components/navbar/navbar';
 import { Hero } from '@/components/sections/hero';
