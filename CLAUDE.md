@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-Bilingual (EN/ES) single-page portfolio with a RAG chatbot that speaks as David.
+Bilingual (EN/ES) single-page portfolio travelled by scroll over a living ASCII canvas.
 
-**Stack:** Next.js 16 App Router · React 19 · TypeScript (strict) · Tailwind CSS v4 · GSAP + Lenis · i18next · AI SDK v6 · LangChain v1 / LangGraph · MongoDB Atlas Vector Search
+**Stack:** Next.js 16 App Router · React 19 · TypeScript (strict) · Tailwind CSS v4 · GSAP + Lenis · i18next
 
 ## Commands
 
@@ -12,7 +12,6 @@ Always use **bun**, never npm/yarn/pnpm.
 bun dev         # Dev server at localhost:3000 (Turbopack)
 bun run build   # Production build (plain `bun build` invokes Bun's own bundler, not Next)
 bun lint        # ESLint; Prettier runs as a rule, so formatting errors fail lint
-bun run ingest  # Re-embed the résumé into Atlas — WIPES the collection first; never run unasked
 ```
 
 There is no test suite. Before calling a code change done, run `bun lint` and `bun run build`.
@@ -28,8 +27,6 @@ Read the relevant document **before** working in its area, and update it in the 
 | `docs/FRONTEND.md` | touching providers, styling, motion or shared components |
 | `docs/ASCII_ENGINE.md` | touching the canvas, a scene or the length of a section |
 | `docs/CONTENT_I18N.md` | changing copy, roles, projects, the CV or translations |
-| `docs/BACKEND.md` | touching the API contract, database connection or environment variables |
-| `docs/RAG_PIPELINE.md` | touching the agent, prompt, retrieval, embeddings or ingest |
 | `docs/DEPENDENCIES.md` | adding, upgrading or removing a package |
 | `docs/DEVELOPMENT.md` | setting up, verifying, deploying or troubleshooting |
 | `docs/KNOWN_ISSUES.md` | fixing a bug, or relying on behaviour that looks wrong |
@@ -47,17 +44,12 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 | Path | Responsibility |
 |---|---|
 | `src/app/` | Routes, layouts, metadata, `globals.css`. Composition only, no business logic |
-| `src/app/api/*/route.ts` | HTTP boundary: parse, validate, delegate, respond |
 | `src/components/sections/` | Page sections, one per file |
 | `src/components/navbar/`, `providers/` | Navigation; app-wide client providers |
 | `src/components/craft/` | Reusable composition and motion primitives |
 | `src/components/ascii/` | The ASCII canvas and its still pictures |
-| `src/components/kokonutui/` | Vendored from the registry; edit only when necessary |
-| `src/database/` | The one shared Mongo client and vector store. Server only |
 | `src/hooks/` | Reusable client hooks |
 | `src/lib/` | Content data, types, translations, motion config, the ASCII engine, pure helpers |
-| `src/scripts/` | CLI scripts run with bun, never imported by the app |
-| `src/docs/` | The résumé PDF the RAG ingests. Not documentation |
 
 ## Code rules
 
@@ -69,13 +61,13 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 - Don't add a dependency when the platform, Next.js or an installed package covers it.
 
 **Separation of responsibilities**
-- Components render, hooks hold reusable client behaviour, `lib/` holds data and pure logic, `database/` holds data access.
+- Components render, hooks hold reusable client behaviour, `lib/` holds data and pure logic.
 - Dependencies point one way: `app → components → hooks/lib`. `lib/` never imports from `components/` or `app/`.
 - Split a component when it mixes unrelated concerns, not because it reached some line count.
 
 **TypeScript**
 - No `any` and no `as` casts to silence errors. Use `unknown` and narrow.
-- Validate external input (request bodies, form data, third-party responses) with `zod` at the boundary, and infer types from the schema.
+- Validate external input (request bodies, form data, third-party responses) with a schema at the boundary, and infer types from it.
 - Import across folders with `@/`. Files are `kebab-case`, components `PascalCase`, hooks `useX`.
 
 **Errors and comments**
@@ -85,7 +77,7 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 ## Next.js rules
 
 **Server vs client rendering**
-- Server Components are the default. Add `'use client'` only for state, effects, event handlers, browser APIs, or hooks that need them (`useTranslation`, GSAP, `useChat`).
+- Server Components are the default. Add `'use client'` only for state, effects, event handlers, browser APIs, or hooks that need them (`useTranslation`, GSAP).
 - Put the client boundary as low in the tree as possible. Keep `page.tsx` and `layout.tsx` as Server Components, and pass server content into client wrappers through `children`.
 - Client Components are still server-rendered on first load, so the first render must match the server: no `window`, `localStorage`, `Date.now()` or `Math.random()` during render. Read them in an effect or handler.
 - Props that cross the server → client boundary must be serializable.
@@ -99,13 +91,13 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 
 **Server Actions vs Route Handlers**
 - **Server Action** (`'use server'`): mutations triggered by this app's own UI, such as forms. Actions are public endpoints: validate input and check authorization inside each one, and return expected errors as values.
-- **Route Handler** (`route.ts`): streaming, webhooks, or endpoints consumed over HTTP. The chat is one because `useChat` needs a stream.
+- **Route Handler** (`route.ts`): streaming, webhooks, or endpoints consumed over HTTP.
 - Never use a Server Action to read data, and don't build both for the same operation.
-- Keep both thin; move logic that grows into `lib/` or `database/`.
+- Keep both thin; move logic that grows into `lib/`.
 
 **Secrets**
-- Never import `src/database/` or read secrets from a client module. Only `NEXT_PUBLIC_*` variables may reach the browser.
-- When you add a variable, add it to `.env.template` with a placeholder. Never commit real values.
+- Never read secrets from a client module. Only `NEXT_PUBLIC_*` variables may reach the browser.
+- The project needs no environment variables today. If you add one, list it in an `.env.template` with a placeholder. Never commit real values.
 
 **Platform**
 - Use `next/image`, `next/font`, `next/link` and the Metadata API rather than raw equivalents.
@@ -121,4 +113,4 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 
 ## Skills
 
-`.agents/skills/` is the source of truth and `.claude/skills/` mirrors it. Use the matching skill when a task falls in its area, notably `next-best-practices` for Next.js code, `ai-sdk` for the chat, and `impeccable` for interface work. Where a skill conflicts with this file or `/docs`, the project's rules win.
+`.agents/skills/` is the source of truth and `.claude/skills/` mirrors it. Use the matching skill when a task falls in its area, notably `next-best-practices` for Next.js code and `impeccable` for interface work. Where a skill conflicts with this file or `/docs`, the project's rules win.
