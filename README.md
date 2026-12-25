@@ -49,7 +49,7 @@ src/
   app/                 layout, page, globals.css
   components/
     sections/          hero, experience, projects, contact, footer
-    navbar/            navbar, language switcher
+    navbar/            navbar, mobile menu, language switcher
     craft/             reusable composition and motion pieces
     ascii/             the canvas and its still pictures
     providers/         i18n, smooth scroll
