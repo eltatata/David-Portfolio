@@ -22,7 +22,7 @@ The page is pinned when scripting is on, motion is allowed and the window is at 
 
 ## Navbar
 
-Fixed 64px header with the name, section links and language switcher.
+Fixed 64px header with three blocks: the name, the section links and the language switcher. From `lg` up they sit in a `1fr auto 1fr` grid, so the links stay centered on the page however wide the side blocks are, and those keep the same gutter at each edge.
 
 - **Active link:** the last section whose start has been passed. A pinned section starts when it reaches the top; on a page that flows, when it crosses 45% of the viewport.
 - **Below `lg`:** the links move into a full-screen `role="dialog"` menu. It locks body scroll, traps Tab, closes on Escape or link click, and returns focus to the element that opened it.
