@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description:
-    'Full Stack Software Engineer and AI Engineer with 3+ years of experience across Microsoft, Globant and Tres Pi. TypeScript, Node.js, React, Python, Azure and AWS — with Generative AI shipped to production.',
+    'Software Engineer, Full Stack & AI, with 3+ years of experience across Lovelytics, Microsoft, Globant and Tres Pi. TypeScript, Node.js, React, Python, Azure and AWS — with Generative AI shipped to production.',
   authors: [{ name: 'David Tabares Seguro', url: GITHUB_URL }],
   creator: 'David Tabares Seguro',
   keywords: [
@@ -43,14 +43,14 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: TITLE,
     description:
-      'Portfolio of a Full Stack and AI Engineer. Microsoft, Globant, Tres Pi. TypeScript, Python, Azure, AWS.',
+      'Software Engineer, Full Stack & AI. Lovelytics, Microsoft, Globant, Tres Pi. TypeScript, Python, Azure, AWS.',
     siteName: 'David Tabares Seguro',
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
     description:
-      'Portfolio of a Full Stack and AI Engineer. Microsoft, Globant, Tres Pi.',
+      'Software Engineer, Full Stack & AI. Lovelytics, Microsoft, Globant, Tres Pi.',
   },
 };
 
