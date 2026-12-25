@@ -9,7 +9,7 @@ Use **bun** for everything: `bun add`, `bun remove`, `bun install`.
 | Package | Version | Role |
 |---|---|---|
 | `next` | 16.5.3 (pinned) | App Router, build, fonts, images, metadata |
-| `react`, `react-dom` | 19.3.1 (pinned) | UI; the theme toggle uses `flushSync` |
+| `react`, `react-dom` | 19.3.1 (pinned) | UI |
 | `typescript` | 6.0.3 | Strict type checking, run by the build |
 
 ## AI and data
@@ -37,8 +37,7 @@ Use **bun** for everything: `bun add`, `bun remove`, `bun install`.
 | `tailwindcss`, `@tailwindcss/postcss` | 4.3.5 | Styling; configured in CSS | `globals.css`, PostCSS |
 | `gsap`, `@gsap/react` | 3.15.1, 2.1.2 | Animation, `ScrollTrigger`, `useGSAP` | Sections, navbar, craft |
 | `lenis` | 1.3.32 | Smooth scroll | `SmoothScroll` |
-| `motion` | 15.0.3 | Vendored components only | `AITextLoading`, `SlicedText` |
-| `next-themes` | 0.4.6 | Dark and light theme | Provider, toggle |
+| `motion` | 15.0.3 | Vendored components only | `AITextLoading` (David AI) |
 | `i18next`, `react-i18next` | 27.2.16, 18.0.4 | Translations | Everything with copy |
 | `i18next-browser-languagedetector` | 8.3.2 | Stores the language; detection is currently off | `i18n.ts` |
 | `lucide-react` | 1.96.0 | Interface icons | Sections, navbar |
@@ -47,7 +46,7 @@ Use **bun** for everything: `bun add`, `bun remove`, `bun install`.
 
 ## Monitoring
 
-`@vercel/analytics` (2.0.1) and `@vercel/speed-insights` (2.1.1) are mounted in `layout.tsx`. Their scripts exist only on Vercel, so a local production server logs two harmless 404s.
+`@vercel/analytics` (2.0.1) and `@vercel/speed-insights` (2.1.1) are mounted in `layout.tsx` only when the `VERCEL` variable is set, which Vercel does during its builds. Their scripts don't exist anywhere else.
 
 ## Tooling
 
@@ -66,7 +65,6 @@ The three Prettier packages are listed under `dependencies` but are only needed 
 - **LangChain packages move together.** They share `@langchain/core`; two copies of it cause type errors and failed `instanceof` checks.
 - **AI SDK packages move together.** `ai`, `@ai-sdk/react` and `@ai-sdk/langchain` share the stream format.
 - **`@langchain/openai` sets the default embedding model.** If it changes, stored vectors stop matching and need a re-ingest. See `RAG_PIPELINE.md`.
-- **`next` and `eslint-config-next`** are pinned to the same version.
 - **TypeScript stays on 6.0.** The app builds with 7, but `typescript-eslint` 8.77 refuses to load with it, so `bun lint` stops working.
 - **ESLint is on v10,** with `@eslint/js` on the same major. `eslint-plugin-react` 7.37.5 declares support only up to v9, but its rules work here; ignore the peer warning.
 - **`i18next` and `react-i18next` move together.** `react-i18next` 18 requires `i18next` 27, and both ask for Node.js 22 or later.
@@ -75,11 +73,10 @@ The three Prettier packages are listed under `dependencies` but are only needed 
 - **Next.js can write an `AGENTS.md` during `next dev`.** `agentRules` and `experimental.agentUpgrade` are off in `next.config.ts` to prevent it.
 - **Known vulnerabilities:** run `bun audit`. In December 2026 every remaining advisory came from the "AI and data" packages, which are upgraded separately. The command groups paths by package name, so it also lists tools that already use a patched copy.
 
-## Not used
+## Kept for David AI
 
-A search of the source and config files found no use of these, directly or through a peer:
+The section is hidden (`SHOW_DAVID_AI` in `src/lib/sections.ts`) but its code stays, so these look unused on the page and are not: everything under "AI and data", and `motion`.
 
-- `eslint-config-next`: installed but not part of `eslint.config.mts`, so Next.js lint rules don't run.
-- `@eslint/eslintrc`: left over from the older config format.
+## Lint rules for Next.js
 
-Neither affects the app. Enabling the Next.js rules may be better than removing the package.
+`eslint-config-next` is not installed, so Next.js lint rules don't run. To enable them, add it and include it in `eslint.config.mts`.
