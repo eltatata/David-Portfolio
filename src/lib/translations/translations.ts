@@ -5,7 +5,6 @@ export const translations = {
       experience: 'Experience',
       projects: 'Projects',
       contact: 'Contact',
-      ai: 'David AI',
       menu: 'Menu',
       close: 'Close',
     },
@@ -129,31 +128,8 @@ export const translations = {
     },
     footer: {
       copyright: 'Copyright © 2025 David Tabares Seguro. All rights reserved.',
-      builtWith: 'Built with Next.js, GSAP and a RAG on my own résumé',
+      builtWith: 'Built with Next.js and GSAP',
       backToTop: 'Back to top',
-    },
-    chat: {
-      welcomeMessage:
-        "Hi! I'm David. Feel free to ask me anything about my work or experience.",
-      placeholder: 'Type your message…',
-      label: 'Ask, do not scroll',
-      title: 'Interrogate my résumé',
-      description:
-        'This is not a demo. It is a retrieval-augmented assistant running on my actual résumé — LangGraph orchestration, OpenAI embeddings and MongoDB Atlas vector search. Ask it something a CV would not answer.',
-      send: 'Send',
-      thinkingStages: [
-        'Searching my résumé…',
-        'Retrieving passages…',
-        'Composing an answer…',
-      ],
-      suggestionsLabel: 'Try asking',
-      suggestions: [
-        'What did you build at Microsoft?',
-        'Do you have production experience with Generative AI?',
-        'Which cloud platforms have you deployed to?',
-      ],
-      disclaimer: 'Answers are generated from my résumé and may be imprecise.',
-      reset: 'Clear conversation',
     },
   },
   es: {
@@ -162,7 +138,6 @@ export const translations = {
       experience: 'Experiencia',
       projects: 'Proyectos',
       contact: 'Contacto',
-      ai: 'David AI',
       menu: 'Menú',
       close: 'Cerrar',
     },
@@ -287,32 +262,8 @@ export const translations = {
     footer: {
       copyright:
         'Copyright © 2025 David Tabares Seguro. Todos los derechos reservados.',
-      builtWith: 'Hecho con Next.js, GSAP y un RAG sobre mi propio CV',
+      builtWith: 'Hecho con Next.js y GSAP',
       backToTop: 'Volver arriba',
-    },
-    chat: {
-      welcomeMessage:
-        '¡Hola! Soy David. Siéntete libre de preguntarme cualquier cosa sobre mi trabajo o experiencia.',
-      placeholder: 'Escribe tu mensaje…',
-      label: 'Pregunta, no scrollees',
-      title: 'Interroga mi CV',
-      description:
-        'Esto no es una demo. Es un asistente con recuperación aumentada corriendo sobre mi CV real — orquestación con LangGraph, embeddings de OpenAI y búsqueda vectorial en MongoDB Atlas. Pregúntale algo que un CV no respondería.',
-      send: 'Enviar',
-      thinkingStages: [
-        'Buscando en mi CV…',
-        'Recuperando fragmentos…',
-        'Redactando respuesta…',
-      ],
-      suggestionsLabel: 'Prueba a preguntar',
-      suggestions: [
-        '¿Qué construiste en Microsoft?',
-        '¿Tienes experiencia con IA Generativa en producción?',
-        '¿En qué plataformas cloud has desplegado?',
-      ],
-      disclaimer:
-        'Las respuestas se generan a partir de mi CV y pueden ser imprecisas.',
-      reset: 'Limpiar conversación',
     },
   },
 };

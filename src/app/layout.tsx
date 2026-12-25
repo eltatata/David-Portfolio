@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: '%s · David Tabares Seguro',
   },
   description:
-    'Full Stack Software Engineer and AI Engineer with 3+ years of experience across Microsoft, Globant and Tres Pi. TypeScript, Node.js, React, Python, Azure and AWS — with Generative AI shipped to production. Ask the portfolio directly: it runs a RAG over my own résumé.',
+    'Full Stack Software Engineer and AI Engineer with 3+ years of experience across Microsoft, Globant and Tres Pi. TypeScript, Node.js, React, Python, Azure and AWS — with Generative AI shipped to production.',
   authors: [
     { name: 'David Tabares Seguro', url: 'https://github.com/eltatata' },
   ],
@@ -46,14 +46,14 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: 'David Tabares Seguro — Full Stack & AI Engineer',
     description:
-      'Portfolio with a retrieval-augmented assistant running on my own résumé. Microsoft, Globant, Tres Pi. TypeScript, Python, Azure, AWS.',
+      'Portfolio of a Full Stack and AI Engineer. Microsoft, Globant, Tres Pi. TypeScript, Python, Azure, AWS.',
     siteName: 'David Tabares Seguro',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'David Tabares Seguro — Full Stack & AI Engineer',
     description:
-      'Portfolio with a retrieval-augmented assistant running on my own résumé.',
+      'Portfolio of a Full Stack and AI Engineer. Microsoft, Globant, Tres Pi.',
   },
 };
 
