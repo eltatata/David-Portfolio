@@ -84,7 +84,7 @@
   }
 
   .type-display-xl {
-    font-size: clamp(2.5rem, 12.2vw, 3.75rem);
+    font-size: clamp(2rem, 10.5vw, 3.75rem);
     line-height: 0.98;
     letter-spacing: -0.065em;
 

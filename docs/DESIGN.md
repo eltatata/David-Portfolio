@@ -18,7 +18,7 @@ colors:
 typography:
   display-xl:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
-    fontSize: "clamp(3.5rem, 6.4vw, 8rem); clamp(2.5rem, 12.2vw, 3.75rem) below 48rem"
+    fontSize: "clamp(3.5rem, 6.4vw, 8rem); clamp(2rem, 10.5vw, 3.75rem) below 48rem"
     fontWeight: 700
     lineHeight: 0.98
     letterSpacing: "-0.065em"
