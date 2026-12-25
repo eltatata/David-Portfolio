@@ -119,4 +119,4 @@ Keep the current organization of `src/`. Don't add top-level folders or move fil
 
 ## Skills
 
-`.agents/skills/` is the source of truth and `.claude/skills/` mirrors it. Use the matching skill when a task falls in its area, notably `next-best-practices` for Next.js code, `langchain-rag` and `ai-sdk` for the chat, and `impeccable` for interface work. Where a skill conflicts with this file or `/docs`, the project's rules win.
+`.agents/skills/` is the source of truth and `.claude/skills/` mirrors it. Use the matching skill when a task falls in its area, notably `next-best-practices` for Next.js code, `ai-sdk` for the chat, and `impeccable` for interface work. Where a skill conflicts with this file or `/docs`, the project's rules win.
