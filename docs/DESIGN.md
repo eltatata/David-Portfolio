@@ -118,6 +118,10 @@ From `lg` up, text and figure share the stage side by side: figure right in Abou
 
 Square corners and 1px hairlines. No shadows, glass or cards. Depth comes from the canvas. The rounded corners of code inside chat answers are the only exception.
 
+## Icon
+
+The favicon is the butterfly that opens the page, on a 16×16 grid with a transparent background, in the canvas inks converted to hex. In the SVG the body turns dark when the system theme is light, so it stays visible. `src/app/icon.svg` is the source; `favicon.ico` (16, 32 and 48px) and `apple-icon.png` (180px, over flat black because iOS does not keep transparency) are exports of it, so change all three together.
+
 ## Motion
 
 - **The scroll is the timeline.** Every position has one picture, so going up undoes what going down did.
