@@ -76,6 +76,11 @@
     border-radius: 2px;
   }
 
+  /* The target of an anchor takes the focus, but it is not a control. */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
   time,
   [data-numeric] {
     font-variant-numeric: tabular-nums;

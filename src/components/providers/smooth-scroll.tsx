@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 import i18n from '@/lib/translations/i18n';
-import { gsap, ScrollTrigger } from '@/lib/motion/gsap';
+import { gsap, MOTION_OK, ScrollTrigger } from '@/lib/motion/gsap';
 import { jumpToY, PINNED, scrollToY, setLenis } from '@/lib/motion/voyage';
 
 export function SmoothScroll() {
@@ -14,17 +14,13 @@ export function SmoothScroll() {
       requestAnimationFrame(() => {
         if (!cancelled) ScrollTrigger.refresh();
       });
-    const onLanguage = (language: string) => {
-      document.documentElement.lang = language;
-      refresh();
-    };
 
     document.fonts.ready.then(refresh);
-    i18n.on('languageChanged', onLanguage);
+    i18n.on('languageChanged', refresh);
 
     return () => {
       cancelled = true;
-      i18n.off('languageChanged', onLanguage);
+      i18n.off('languageChanged', refresh);
     };
   }, []);
 
@@ -66,7 +62,7 @@ export function SmoothScroll() {
   useEffect(() => {
     const mm = gsap.matchMedia();
 
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
+    mm.add(MOTION_OK, () => {
       const lenis = new Lenis({
         duration: 1.05,
         easing: (t: number) => Math.min(1, 1.001 - 2 ** (-10 * t)),
@@ -92,6 +88,9 @@ export function SmoothScroll() {
         window.history.pushState(null, '', id);
         const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
         scrollToY(window.scrollY + target.getBoundingClientRect().top - margin);
+        // The native jump this replaces also takes the keyboard there.
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
       };
 
       document.addEventListener('click', onClick);
@@ -99,6 +98,7 @@ export function SmoothScroll() {
       return () => {
         document.removeEventListener('click', onClick);
         gsap.ticker.remove(raf);
+        gsap.ticker.lagSmoothing(500, 33);
         lenis.destroy();
         setLenis(null);
       };
