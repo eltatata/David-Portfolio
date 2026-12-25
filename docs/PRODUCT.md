@@ -18,7 +18,7 @@ The job is the same across all three: decide whether David Tabares Seguro is wor
 
 ## Product Purpose
 
-Personal portfolio of David Tabares Seguro, Full Stack Software Engineer / AI Engineer based in Medellín, Colombia. Success is a message: an email, a LinkedIn contact, or a CV download by someone who could hire him.
+Personal portfolio of David Tabares Seguro, Software Engineer (Full Stack & AI) based in Medellín, Colombia. Success is a message: an email, a LinkedIn contact, or a CV download by someone who could hire him.
 
 ## Positioning
 
