@@ -5,52 +5,41 @@ import { useGSAP } from '@gsap/react';
 import { useTranslation } from 'react-i18next';
 import { Menu, X } from 'lucide-react';
 import { gsap, ScrollTrigger, EASE } from '@/lib/motion/gsap';
-import { AnimatedThemeToggler } from '@/components/navbar/animated-theme-toggler';
+import { PINNED } from '@/lib/motion/voyage';
+import { NAV_ITEMS } from '@/lib/sections';
 import { LanguageSwitcher } from '@/components/navbar/language-switcher';
 import { cn } from '@/lib/utils';
-
-const NAV_ITEMS = [
-  { key: 'about', id: 'about-me' },
-  { key: 'experience', id: 'experience' },
-  { key: 'projects', id: 'projects' },
-  { key: 'ai', id: 'david-ai' },
-  { key: 'contact', id: 'contact' },
-] as const;
 
 export function Navbar() {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [active, setActive] = useState<string>('about-me');
-  const root = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<string>(NAV_ITEMS[0].id);
   const overlay = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
 
-  useGSAP(
-    () => {
-      const progress = ScrollTrigger.create({
-        start: 0,
-        end: 'max',
-        onUpdate: (self) =>
-          gsap.set('[data-nav-progress]', { scaleX: self.progress }),
-      });
+  useGSAP(() => {
+    const pinned = () => window.matchMedia(PINNED).matches;
+    const stops = NAV_ITEMS.map(({ id }) => ({
+      id,
+      trigger: ScrollTrigger.create({
+        trigger: document.getElementById(id),
+        // Pinned sections take over exactly where the previous one ends.
+        start: () => (pinned() ? 'top top+=1' : 'top 45%'),
+      }),
+    }));
 
-      const sectionTriggers = NAV_ITEMS.map((item) => {
-        const section = document.getElementById(item.id);
-        if (!section) return null;
-        return ScrollTrigger.create({
-          trigger: section,
-          start: 'top 45%',
-          end: 'bottom 45%',
-          onToggle: (self) => self.isActive && setActive(item.id),
-        });
-      }).filter(Boolean) as ScrollTrigger[];
-
-      return () => {
-        progress.kill();
-        sectionTriggers.forEach((trigger) => trigger.kill());
-      };
-    },
-    { scope: root },
-  );
+    const update = (self: ScrollTrigger) => {
+      const y = self.scroll();
+      const current = stops.findLast(({ trigger }) => y >= trigger.start);
+      setActive(current?.id ?? NAV_ITEMS[0].id);
+    };
+    ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: update,
+      onRefresh: update,
+    });
+  });
 
   useGSAP(
     () => {
@@ -108,20 +97,20 @@ export function Navbar() {
       }
     };
 
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const button = opener.current;
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey);
 
     return () => {
       document.body.style.overflow = '';
       document.removeEventListener('keydown', onKey);
-      previouslyFocused?.focus?.();
+      button?.focus();
     };
   }, [menuOpen]);
 
   return (
-    <div ref={root}>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-hairline bg-background/80 backdrop-blur-xl">
+    <div>
+      <header className="veiled fixed inset-x-0 top-0 z-50 bg-background pinned:bg-background/70">
         <div className="gutter flex h-16 items-center justify-between gap-6">
           <a href="#about-me" className="group flex items-center gap-2.5">
             <span
@@ -168,24 +157,18 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
-            <AnimatedThemeToggler />
             <button
+              ref={opener}
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label={t('nav.menu')}
               aria-expanded={menuOpen}
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-hairline text-muted-foreground transition-colors hover:border-foreground hover:text-foreground lg:hidden"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-hairline text-muted-foreground transition-colors hover:border-foreground hover:text-foreground lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
           </div>
         </div>
-
-        <span
-          data-nav-progress
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-primary"
-        />
       </header>
 
       {menuOpen ? (
@@ -203,7 +186,7 @@ export function Navbar() {
               onClick={() => setMenuOpen(false)}
               aria-label={t('nav.close')}
               autoFocus
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-hairline transition-colors hover:border-foreground"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-hairline transition-colors hover:border-foreground"
             >
               <X className="h-4 w-4" />
             </button>
