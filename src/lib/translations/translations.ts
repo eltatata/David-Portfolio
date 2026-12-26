@@ -140,6 +140,10 @@ const en = {
     builtWith: 'Built with Next.js and GSAP',
     backToTop: 'Back to top',
   },
+  notFound: {
+    title: 'Page not found',
+    home: 'Go to the portfolio',
+  },
 };
 
 const es: typeof en = {
@@ -283,6 +287,10 @@ const es: typeof en = {
       'Copyright © {{year}} David Tabares Seguro. Todos los derechos reservados.',
     builtWith: 'Hecho con Next.js y GSAP',
     backToTop: 'Volver arriba',
+  },
+  notFound: {
+    title: 'Página no encontrada',
+    home: 'Ir al portafolio',
   },
 };
 
