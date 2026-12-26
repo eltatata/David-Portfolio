@@ -9,7 +9,12 @@ import { Still } from '@/components/ascii/still';
 import { JourneySection } from '@/components/craft/journey-section';
 import { useJourney } from '@/hooks/use-journey';
 import { CONTACT } from '@/lib/ascii/score';
-import { GITHUB_URL, LINKEDIN_URL } from '@/lib/info/profile';
+import {
+  GITHUB_HANDLE,
+  GITHUB_URL,
+  LINKEDIN_HANDLE,
+  LINKEDIN_URL,
+} from '@/lib/info/profile';
 import { ramp } from '@/lib/math';
 
 const CHANNELS = [
@@ -17,13 +22,13 @@ const CHANNELS = [
     href: LINKEDIN_URL,
     icon: FaLinkedinIn,
     label: 'LinkedIn',
-    handle: 'david-tabares-seguro',
+    handle: LINKEDIN_HANDLE,
   },
   {
     href: GITHUB_URL,
     icon: SiGithub,
     label: 'GitHub',
-    handle: 'eltatata',
+    handle: GITHUB_HANDLE,
   },
 ];
 
@@ -78,6 +83,7 @@ export function Contact({ children }: { children: ReactNode }) {
               {CHANNELS.map((channel) => (
                 <a
                   key={channel.label}
+                  translate="no"
                   href={channel.href}
                   target="_blank"
                   rel="noreferrer"

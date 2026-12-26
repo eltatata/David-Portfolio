@@ -19,7 +19,7 @@ import {
   TITLE_AT,
   titleOpacityAt,
 } from '@/lib/ascii/score';
-import { GITHUB_URL } from '@/lib/info/profile';
+import { GITHUB_HANDLE, GITHUB_URL } from '@/lib/info/profile';
 import { getProjects } from '@/lib/info/projects-info';
 import { clamp } from '@/lib/math';
 import { twoDigits } from '@/lib/utils';
@@ -145,7 +145,7 @@ export function Projects() {
             </span>
             <span className="type-label inline-flex items-center gap-2 text-muted-foreground">
               <SiGithub className="h-4 w-4" aria-hidden="true" />
-              github.com/eltatata
+              <span translate="no">github.com/{GITHUB_HANDLE}</span>
               <ArrowUpRight
                 className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
                 aria-hidden="true"

@@ -131,7 +131,7 @@ export function Hero() {
                   <span
                     key={logo.name}
                     className="flex items-center gap-3 px-6 text-muted-foreground"
-                    title={logo.name}
+                    translate="no"
                   >
                     <span className="text-[1.25rem] leading-none">
                       <logo.icon />
