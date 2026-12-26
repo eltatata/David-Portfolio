@@ -48,6 +48,13 @@ export function Navbar() {
 
   return (
     <>
+      <a
+        href="#main"
+        className="type-label sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
+      >
+        {t('nav.skip')}
+      </a>
+
       <header className="veiled fixed inset-x-0 top-0 z-50 bg-background pinned:bg-background/70">
         <div className="gutter flex h-16 items-center justify-between gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <a

@@ -1,4 +1,11 @@
 const en = {
+  meta: {
+    title: 'David Tabares Seguro — Software Engineer, Full Stack & AI',
+    description:
+      'Software Engineer, Full Stack & AI, with 3+ years of experience at Microsoft, Globant and Lovelytics. TypeScript, React, Node.js, Python, Azure and AWS.',
+    shareAlt:
+      'David Tabares Seguro, Software Engineer, Full Stack & AI, over an ASCII drawing of a Korean pavilion',
+  },
   nav: {
     about: 'About me',
     experience: 'Experience',
@@ -6,6 +13,8 @@ const en = {
     contact: 'Contact',
     menu: 'Menu',
     close: 'Close',
+    language: 'Language',
+    skip: 'Skip to content',
   },
   about: {
     description:
@@ -134,6 +143,13 @@ const en = {
 };
 
 const es: typeof en = {
+  meta: {
+    title: 'David Tabares Seguro — Ingeniero de Software, Full Stack & IA',
+    description:
+      'Ingeniero de Software, Full Stack & IA, con más de 3 años de experiencia en Microsoft, Globant y Lovelytics. TypeScript, React, Node.js, Python, Azure y AWS.',
+    shareAlt:
+      'David Tabares Seguro, Ingeniero de Software, Full Stack & IA, sobre un dibujo ASCII de un pabellón coreano',
+  },
   nav: {
     about: 'Acerca de mí',
     experience: 'Experiencia',
@@ -141,6 +157,8 @@ const es: typeof en = {
     contact: 'Contacto',
     menu: 'Menú',
     close: 'Cerrar',
+    language: 'Idioma',
+    skip: 'Saltar al contenido',
   },
   about: {
     description:
@@ -269,3 +287,4 @@ const es: typeof en = {
 };
 
 export const translations = { en, es };
+export type Language = keyof typeof translations;

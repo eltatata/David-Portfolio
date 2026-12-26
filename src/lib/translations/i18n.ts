@@ -1,6 +1,5 @@
-import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
-import { translations } from './translations';
+import { createInstance } from 'i18next';
+import { translations, type Language } from './translations';
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -9,15 +8,17 @@ declare module 'i18next' {
   }
 }
 
-i18n.use(initReactI18next).init({
-  resources: {
-    en: { common: translations.en },
-    es: { common: translations.es },
-  },
-  lng: 'en',
-  fallbackLng: 'en',
-  defaultNS: 'common',
-  interpolation: { escapeValue: false },
-});
+const create = (lng: Language) => {
+  const instance = createInstance({
+    resources: { [lng]: { common: translations[lng] } },
+    lng,
+    defaultNS: 'common',
+    interpolation: { escapeValue: false },
+    initAsync: false,
+  });
+  void instance.init();
+  return instance;
+};
 
-export default i18n;
+/** One fixed instance per language: a shared one would mix them on the server. */
+export const i18n = { en: create('en'), es: create('es') };

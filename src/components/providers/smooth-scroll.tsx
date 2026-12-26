@@ -2,27 +2,24 @@
 
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import i18n from '@/lib/translations/i18n';
+import { useTranslation } from 'react-i18next';
 import { gsap, MOTION_OK, ScrollTrigger } from '@/lib/motion/gsap';
 import { jumpToY, PINNED, scrollToY, setLenis } from '@/lib/motion/voyage';
 
 export function SmoothScroll() {
+  const { language } = useTranslation().i18n;
+
   useEffect(() => {
     let cancelled = false;
-
-    const refresh = () =>
+    document.fonts.ready.then(() =>
       requestAnimationFrame(() => {
         if (!cancelled) ScrollTrigger.refresh();
-      });
-
-    document.fonts.ready.then(refresh);
-    i18n.on('languageChanged', refresh);
-
+      }),
+    );
     return () => {
       cancelled = true;
-      i18n.off('languageChanged', refresh);
     };
-  }, []);
+  }, [language]);
 
   // A pinned page is measured in screens, so after a resize the same pixel is
   // another moment of the journey. This keeps the moment instead.
