@@ -107,6 +107,7 @@ const en = {
     label: 'Things I have built',
     live: 'Live site',
     code: 'Source code',
+    screenshot: '{{title}} — interface screenshot',
     items: {
       felipe: {
         title: 'Felipe',
@@ -253,10 +254,11 @@ const es: typeof en = {
   },
   projects: {
     title: 'Proyectos',
-    viewProject: 'Mas proyectos',
+    viewProject: 'Más proyectos',
     label: 'Lo que he construido',
     live: 'Sitio en vivo',
     code: 'Código fuente',
+    screenshot: '{{title}} — captura de la interfaz',
     items: {
       felipe: {
         title: 'Felipe',

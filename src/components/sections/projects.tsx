@@ -80,7 +80,7 @@ export function Projects() {
                 <div className="relative aspect-2/1 w-full max-w-2xl overflow-clip border border-hairline bg-surface pinned:max-h-[34svh] pinned:max-w-none">
                   <Image
                     src={project.image}
-                    alt={`${project.title} — interface screenshot`}
+                    alt={t('projects.screenshot', { title: project.title })}
                     fill
                     sizes="(max-width: 1023px) 92vw, 44vw"
                     className="object-contain pinned:object-cover pinned:object-[50%_calc(var(--read,0)*100%)]"
