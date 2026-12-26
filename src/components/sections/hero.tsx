@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
 import { SiGithub } from 'react-icons/si';
@@ -44,16 +44,17 @@ export function Hero() {
 
           <h1 className="curtained gutter type-display type-display-xl relative z-1">
             {display.lines.map((line, i) => (
-              <span
-                key={line}
-                data-calm
-                className={cn(
-                  'block w-fit',
-                  i === display.accent && 'text-primary',
-                )}
-              >
-                {line}
-              </span>
+              <Fragment key={line}>
+                <span
+                  data-calm
+                  className={cn(
+                    'block w-fit',
+                    i === display.accent && 'text-primary',
+                  )}
+                >
+                  {line}
+                </span>{' '}
+              </Fragment>
             ))}
           </h1>
 
@@ -76,7 +77,7 @@ export function Hero() {
               <div className="mt-5 flex flex-wrap items-center gap-3 lg:mt-8">
                 <Magnetic>
                   <a
-                    href="/docs/CV David Tabares Seguro 2027.pdf"
+                    href="/docs/CV%20David%20Tabares%20Seguro%202027.pdf"
                     download
                     className="type-label inline-flex h-12 items-center gap-2.5 bg-primary px-5 font-medium text-primary-foreground transition-colors hover:bg-foreground"
                   >
@@ -112,7 +113,10 @@ export function Hero() {
             </div>
           </div>
 
-          <div data-calm className="curtained mt-5 lg:mt-auto lg:pt-8">
+          <div
+            data-calm
+            className="curtained relative mt-5 bg-background lg:mt-auto lg:pt-8 pinned:bg-transparent"
+          >
             <div className="gutter type-label mb-3 flex items-center justify-between text-muted-foreground">
               <span className="flex items-center gap-2">
                 <ArrowDown className="h-3 w-3" aria-hidden="true" />
