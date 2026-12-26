@@ -133,7 +133,6 @@ const en = {
   },
 };
 
-/** The type makes a missing or extra key fail the build. */
 const es: typeof en = {
   nav: {
     about: 'Acerca de mí',

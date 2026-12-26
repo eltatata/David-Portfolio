@@ -2,10 +2,7 @@ import { TAU } from '@/lib/math';
 import type { Engine } from '../engine';
 import type { Hue } from '../ink';
 
-/**
- * The four signals that link Korea to the studio: the ridges turn into them
- * and they end up in a single cable. Heights are fractions of the screen.
- */
+/** One per ridge of `about`, which turn into them. */
 export const WAVES: { hue: Hue; at: number; freq: number; amp: number }[] = [
   { hue: 'plum', at: 0.3, freq: 5, amp: 0.05 },
   { hue: 'plum', at: 0.42, freq: 9, amp: 0.08 },

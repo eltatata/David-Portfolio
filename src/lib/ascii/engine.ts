@@ -25,12 +25,16 @@ export interface Layout {
   width: number;
   height: number;
   dpr: number;
-  /** Where each section wants its figure, in page pixels. */
   boxes: Record<SectionKey, Box>;
 }
 
-/** x, y, w, h and strength of an area where text needs calm. */
-export type QuietArea = [number, number, number, number, number];
+export type QuietArea = [
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  strength: number,
+];
 
 export interface Frame {
   time: number;
@@ -38,15 +42,13 @@ export interface Frame {
   x: number;
   pointer: [x: number, y: number, energy: number];
   quiet: QuietArea[];
-  /** Progress of the opening butterfly, or null once it is over. */
   curtain: number | null;
 }
 
 const MAX_DPR = 2;
-const LENS = 7;
+const LENS_RADIUS = 7;
 
-/** Brightness (0-255) to the two bits the shape matcher understands. */
-const QUANTISED = Uint8Array.from({ length: 256 }, (_, v) =>
+const TWO_BIT_BRIGHTNESS = Uint8Array.from({ length: 256 }, (_, v) =>
   v < 22 ? 0 : v < 92 ? 1 : v < 172 ? 2 : 3,
 );
 
@@ -56,19 +58,12 @@ function cellFor(width: number) {
   return { w: 8, h: 15 };
 }
 
-/**
- * Turns vector drawings into characters. Scenes paint on a tiny raster (2 × 4
- * samples per character); every cell then takes the glyph whose shape is
- * closest to its samples. Only the cells that changed reach the canvas.
- */
 export class Engine {
   width = 0;
   height = 0;
-  /** Character width in page pixels: the natural stroke width. */
   cell = 7;
   boxes!: Layout['boxes'];
   time = 0;
-  /** One random number from 0 to 1 per cell, stable between frames. */
   noise = new Float32Array(0);
 
   private quiet: QuietArea[] = [];
@@ -153,11 +148,7 @@ export class Engine {
     this.final.clear();
   }
 
-  /**
-   * On small screens text and figure share the stage. On its own, the figure
-   * sits lower, in the middle of the screen; as the text arrives, it moves
-   * into whatever room is left between heading and details.
-   */
+  /** On small screens the figure moves into the room that the text leaves. */
   roomIn(box: Box): Box {
     if (!this.compact) return box;
     const strongest = (test: (area: QuietArea) => boolean) =>
@@ -181,7 +172,6 @@ export class Engine {
     return { ...box, y: top, h: Math.max(84, bottom - top) };
   }
 
-  /** Paints a drawing and returns it as characters. */
   paint(texture: Texture, draw: (pen: Pen) => void): Grid {
     const { ctx } = this.pen;
     const { width, height } = this.raster;
@@ -224,7 +214,7 @@ export class Engine {
           const g = data[p + 1];
           const b = data[p + 2];
           const v = r > g ? (r > b ? r : b) : g > b ? g : b;
-          key |= QUANTISED[v] << (s * 2);
+          key |= TWO_BIT_BRIGHTNESS[v] << (s * 2);
           sum += v;
           if (v < low) low = v;
           if (v > peak) {
@@ -264,11 +254,7 @@ export class Engine {
     }
   }
 
-  /**
-   * Shows a grid coming apart into loose characters. `amount` says how far
-   * gone each point is, from 0 (in place) to 1 (gone); `drift` is where the
-   * characters are blown, in page pixels.
-   */
+  /** `amount` goes from 0, in place, to 1, gone; `drift` is in page pixels. */
   scatter(
     grid: Grid,
     amount: (x: number, y: number) => number,
@@ -284,7 +270,7 @@ export class Engine {
       const n = noise[i];
       const k = clamp(amount(px, py) * 1.7 - n * 0.7);
       if (k <= 0) {
-        this.final.put(cx, cy, grid.glyph[i], grid.tone[i]);
+        this.final.putUnlessDimmer(cx, cy, grid.glyph[i], grid.tone[i]);
         continue;
       }
       if (k >= 1) continue;
@@ -292,7 +278,7 @@ export class Engine {
       const reach = k * k * (0.35 + n);
       const angle = n * 97 + k * 2.4;
       const spread = k * 90;
-      this.loose(
+      this.putInFlight(
         cx + Math.round((dx * reach + Math.cos(angle) * spread) / cell),
         cy + Math.round((dy * reach + Math.sin(angle) * spread) / cellH),
         grid.glyph[i],
@@ -303,8 +289,7 @@ export class Engine {
     }
   }
 
-  /** A character in flight: dimmer and shuffled the further it has gone. */
-  private loose(
+  private putInFlight(
     x: number,
     y: number,
     glyph: number,
@@ -316,19 +301,15 @@ export class Engine {
     const dimmed = Math.max(0, Math.round(level * (1 - k * 0.85)));
     const mixed =
       k > 0.3 ? 1 + ((seed + ((k * 9) | 0) * 31) % (GLYPHS.length - 1)) : glyph;
-    this.final.put(x, y, mixed, tone - level + dimmed);
+    this.final.putUnlessDimmer(x, y, mixed, tone - level + dimmed);
   }
 
-  /**
-   * Turns one picture into another by moving its characters: each one flies
-   * to a place in the new picture, so nothing fades in from nowhere.
-   */
   morph(from: Grid, to: Grid, progress: number, swell = 0.12) {
     if (progress <= 0) return this.show(from);
     if (progress >= 1) return this.show(to);
     const { rows, noise } = this;
-    const a = this.order(from);
-    const b = this.order(to);
+    const a = this.filledCells(from);
+    const b = this.filledCells(to);
     const total = Math.max(a.length, b.length);
     if (!a.length || !b.length) return this.show(progress < 0.5 ? from : to);
 
@@ -348,12 +329,12 @@ export class Engine {
       const source = e < 0.5 ? from : to;
       const at = e < 0.5 ? i : j;
       const away = Math.sin(e * Math.PI);
-      this.loose(x, y, source.glyph[at], source.tone[at], away * 0.6, n);
+      this.putInFlight(x, y, source.glyph[at], source.tone[at], away * 0.6, n);
     }
   }
 
-  /** Filled cells, column by column, so a morph reads as a sideways flow. */
-  private order(grid: Grid): number[] {
+  /** By columns, so that a morph reads as a sideways flow. */
+  private filledCells(grid: Grid): number[] {
     const list: number[] = [];
     for (let x = 0; x < this.cols; x++) {
       for (let y = 0; y < this.rows; y++) {
@@ -364,8 +345,7 @@ export class Engine {
     return list;
   }
 
-  /** Cuts the canvas open wherever a grid was painted in `ion`. */
-  cut(grid: Grid) {
+  cutOutIon(grid: Grid) {
     const { glyph, tone } = grid;
     const ion = HUES.indexOf('ion');
     for (let i = 0; i < glyph.length; i++) {
@@ -375,7 +355,6 @@ export class Engine {
     }
   }
 
-  /** Dims the characters under text, and pushes most of them out. */
   private hush(areas: QuietArea[]) {
     const { cols, rows, cell, cellH, final, noise } = this;
     const feather = this.compact ? 2.5 : 5;
@@ -409,13 +388,12 @@ export class Engine {
     }
   }
 
-  /** The pointer bends the characters around it, like a lens. */
   private bend([px, py, energy]: Frame['pointer']) {
     if (energy < 0.02) return;
     const { cols, final } = this;
     const cx = px / this.cell;
     const cy = py / this.cellH;
-    const radius = LENS * (0.6 + energy * 0.4);
+    const radius = LENS_RADIUS * (0.6 + energy * 0.4);
     const before = this.grid();
     before.glyph.set(final.glyph);
     before.tone.set(final.tone);
@@ -438,8 +416,7 @@ export class Engine {
     }
   }
 
-  /** A slow twinkle over the characters. */
-  private breathe() {
+  private twinkle() {
     const { final } = this;
     const beat = Math.floor(this.time * 5);
     for (let i = beat % 89; i < final.glyph.length; i += 89) {
@@ -451,7 +428,7 @@ export class Engine {
   finish(pointer: Frame['pointer']) {
     this.bend(pointer);
     this.hush(this.quiet);
-    this.breathe();
+    this.twinkle();
     this.blit();
   }
 

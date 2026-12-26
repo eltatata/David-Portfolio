@@ -19,7 +19,6 @@ export type ToWorker =
     }
   | { type: 'layout'; layout: Layout }
   | { type: 'frame'; frame: Frame }
-  /** Draws one scene, once, on a canvas of its own. */
   | {
       type: 'still';
       canvas: OffscreenCanvas;

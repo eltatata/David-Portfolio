@@ -4,10 +4,6 @@ import { useEffect, useRef } from 'react';
 import { gsap } from '@/lib/motion/gsap';
 import { PINNED } from '@/lib/motion/voyage';
 
-/**
- * The canvas behind the page. It also runs the butterfly on the hero's
- * `[data-curtain]` and, on a page that flows, fills the `Still` slots.
- */
 export function AsciiStage() {
   const scene = useRef<HTMLDivElement>(null);
 

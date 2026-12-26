@@ -4,10 +4,8 @@ import { useRef, type ReactNode } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap, MOTION_OK } from '@/lib/motion/gsap';
 
-/** How far the pointer pulls, in pixels. */
-const STRENGTH = 14;
+const PULL_IN_PIXELS = 14;
 
-/** Attracts what it wraps to the mouse. */
 export function Magnetic({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -32,8 +30,8 @@ export function Magnetic({ children }: { children: ReactNode }) {
           const rect = el.getBoundingClientRect();
           const relX = event.clientX - (rect.left + rect.width / 2);
           const relY = event.clientY - (rect.top + rect.height / 2);
-          xTo((relX / (rect.width / 2)) * STRENGTH);
-          yTo((relY / (rect.height / 2)) * STRENGTH);
+          xTo((relX / (rect.width / 2)) * PULL_IN_PIXELS);
+          yTo((relY / (rect.height / 2)) * PULL_IN_PIXELS);
         };
 
         const onLeave = () => {

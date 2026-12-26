@@ -5,7 +5,6 @@ import type { Pen, Point } from '../pen';
 import { ABOUT, LENGTH } from '../score';
 import { WAVES, waveAt } from './waves';
 
-/** Rounded, layered peaks, like the ones in Korean ink landscapes. */
 function ridge(u: number, seed: number) {
   const peak = (f: number, s: number) => 1 - Math.abs(Math.sin(u * f + s));
   return (
@@ -16,15 +15,13 @@ function ridge(u: number, seed: number) {
 }
 
 interface Layer {
-  /** Crest height and base, as fractions of the landscape height. */
   base: number;
   rise: number;
   seed: number;
   hue: Hue;
   crest: number;
   body: number;
-  /** How much it slides with the scroll. */
-  depth: number;
+  parallax: number;
 }
 
 const LAYERS: Layer[] = [
@@ -35,7 +32,7 @@ const LAYERS: Layer[] = [
     hue: 'jade',
     crest: 0.5,
     body: 0.36,
-    depth: 0.04,
+    parallax: 0.04,
   },
   {
     base: 0.62,
@@ -44,7 +41,7 @@ const LAYERS: Layer[] = [
     hue: 'jade',
     crest: 0.72,
     body: 0.5,
-    depth: 0.08,
+    parallax: 0.08,
   },
   {
     base: 0.84,
@@ -53,7 +50,7 @@ const LAYERS: Layer[] = [
     hue: 'green',
     crest: 0.9,
     body: 0.56,
-    depth: 0.14,
+    parallax: 0.14,
   },
   {
     base: 1.02,
@@ -62,12 +59,11 @@ const LAYERS: Layer[] = [
     hue: 'green',
     crest: 1,
     body: 0.6,
-    depth: 0.24,
+    parallax: 0.24,
   },
 ];
 
-/** Namsan tower: mast, observation deck and shaft, 0 at the foot. */
-function tower(pen: Pen) {
+function namsanTower(pen: Pen) {
   pen.line(
     [
       [0, -100],
@@ -119,7 +115,6 @@ function tower(pen: Pen) {
   );
 }
 
-/** The low skyline of Seoul: dark blocks with a few lit windows. */
 function skyline(pen: Pen, width: number, time: number) {
   const step = pen.cell * 4;
   const count = Math.floor(width / step);
@@ -161,8 +156,7 @@ function skyline(pen: Pen, width: number, time: number) {
   }
 }
 
-/** The tallest tower in Seoul: a tapered needle split at the top. */
-function needle(pen: Pen, height: number) {
+function lotteTower(pen: Pen, height: number) {
   const w = height * 0.13;
   pen.path(
     (c) => {
@@ -224,8 +218,7 @@ function stoneBase(pen: Pen) {
   );
 }
 
-/** The room behind the red columns, with paper doors. */
-function room(pen: Pen) {
+function roomWithPaperDoors(pen: Pen) {
   pen.rect(-66, 20, 132, 42, 'bone', 0);
   for (let i = 0; i < 5; i++) {
     const x = -61 + i * 25.6;
@@ -255,8 +248,7 @@ function room(pen: Pen) {
   }
 }
 
-/** Dancheong: painted beam and rafter ends. */
-function paintedBeam(pen: Pen) {
+function dancheongBeam(pen: Pen) {
   pen.rect(-74, 10, 148, 11, 'jade', 0.62);
   for (let i = 0; i < 19; i++) {
     const x = -71 + i * 7.9;
@@ -335,14 +327,10 @@ function lantern(pen: Pen, time: number) {
   pen.disc(sway, 32, 5, 'vermilion', 1);
 }
 
-/**
- * A palace pavilion: tiled roof with raised corners, a dancheong band under
- * the eaves and red columns on a stone base. Box of 200 × 130.
- */
 function hanok(pen: Pen, time: number) {
   stoneBase(pen);
-  room(pen);
-  paintedBeam(pen);
+  roomWithPaperDoors(pen);
+  dancheongBeam(pen);
   tiledRoof(pen);
   lantern(pen, time);
 }
@@ -350,7 +338,6 @@ function hanok(pen: Pen, time: number) {
 function landscape(engine: Engine, pen: Pen, sound: number, shift: number) {
   const { width, height, time, compact } = engine;
   const box = engine.boxes.about;
-  // The pavilion stands on the nearest ridge, at the bottom of its box.
   const ground = box.y + box.h;
   const tall = compact
     ? Math.max(box.h * 1.15, 150)
@@ -360,7 +347,7 @@ function landscape(engine: Engine, pen: Pen, sound: number, shift: number) {
 
   LAYERS.forEach((layer, index) => {
     const own = clamp(sound * 1.5 - index * 0.16);
-    const travel = shift * layer.depth * width * 1.4;
+    const travel = shift * layer.parallax * width * 1.4;
     const points: Point[] = [];
     const crestAt = (x: number) => {
       const u = (x + travel) / Math.max(width * 0.42, 300);
@@ -383,7 +370,6 @@ function landscape(engine: Engine, pen: Pen, sound: number, shift: number) {
     const hue = own > 0.5 ? WAVES[index].hue : layer.hue;
     const depth = tall * 0.34;
     if (own < 1) {
-      // Bright at the crest and lost in mist below, over whatever is behind.
       const mist = ctx.createLinearGradient(
         0,
         top + tall * (layer.base - layer.rise),
@@ -403,14 +389,14 @@ function landscape(engine: Engine, pen: Pen, sound: number, shift: number) {
     }
     pen.line(points, hue, lerp(layer.crest, 0.9, own), 0.55);
 
-    if (index === 1 && own < 0.6) {
-      // Seoul sits between the second ridge and the third.
+    const isSeoulNext = index === 1;
+    if (isSeoulNext && own < 0.6) {
       const calm = 1 - own / 0.6;
       const tx = peakNear(compact ? width * 0.11 : box.x - box.w * 0.09);
       const foot = crestAt(tx) + 6;
       // Its mast has to fit under the headline.
       const size = Math.min(tall * (compact ? 0.46 : 0.36), foot - box.y);
-      pen.at(tx, foot, (size * calm) / 100, () => tower(pen));
+      pen.at(tx, foot, (size * calm) / 100, () => namsanTower(pen));
       const span = compact ? width * 0.62 : width * 0.4;
       pen.at(
         tx - span * 0.36,
@@ -419,21 +405,16 @@ function landscape(engine: Engine, pen: Pen, sound: number, shift: number) {
         () => {
           skyline(pen, span, time);
           if (!compact)
-            pen.at(span * 0.49, 0, 1, () => needle(pen, tall * 0.27));
+            pen.at(span * 0.49, 0, 1, () => lotteTower(pen, tall * 0.27));
         },
       );
     }
   });
 }
 
-/**
- * Korea. The ridges, the tower and the pavilion hold still while the text is
- * read; then the land starts to vibrate and ends up as the waveforms that
- * open the studio.
- */
 export function about(engine: Engine, x: number) {
   const out = clamp((x - ABOUT.hold) / ABOUT.out);
-  // On a phone the pavilion steps aside to leave the tower in sight.
+  // Leaves the tower in sight on a phone.
   const slot = engine.boxes.about;
   const aside = engine.compact ? slot.w * 0.17 : 0;
   const box = { ...slot, x: slot.x + aside, w: slot.w - aside };

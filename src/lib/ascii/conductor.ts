@@ -7,7 +7,6 @@ import { HUES } from './ink';
 import { SECTIONS, type SectionKey } from './score';
 import type { FromWorker, ToWorker } from './worker';
 
-/** Frames per second when nothing moves but the ambient drift. */
 const IDLE_FPS = 20;
 
 const createWorker = () =>
@@ -59,7 +58,6 @@ function readLayout(host: HTMLElement): Layout {
   return { width, height, dpr: window.devicePixelRatio, boxes };
 }
 
-/** Runs the pinned page: one canvas behind everything, plus the curtain. */
 export function conduct(host: HTMLElement) {
   const theme = readTheme();
   const worker = createWorker();
@@ -146,7 +144,6 @@ export function conduct(host: HTMLElement) {
   };
 }
 
-/** Draws the still figures of a page that flows, as each one comes near. */
 export function exhibit() {
   const theme = readTheme();
   const font = fontUrl(theme.family);

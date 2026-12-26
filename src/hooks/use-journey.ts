@@ -6,11 +6,6 @@ import { Cast, type Cue } from '@/lib/motion/panels';
 import { PINNED, scrollToY, voyage } from '@/lib/motion/voyage';
 import { LENGTH, type SectionKey } from '@/lib/ascii/score';
 
-/**
- * Ties a pinned section to the scroll. `score` turns a position, in screens
- * from the start of the section, into what its text does; the canvas reads
- * the same position from `voyage`. Does nothing on a page that flows.
- */
 export function useJourney(
   section: SectionKey,
   root: RefObject<HTMLElement | null>,
@@ -46,8 +41,7 @@ export function useJourney(
           },
         });
 
-        // Every link is in the tab order even when its moment is not on
-        // stage, so the journey goes to wherever the keyboard is.
+        // Links can take the focus while their moment is not on stage.
         const follow = ({ target }: FocusEvent) => {
           if (!(target instanceof Element)) return;
           if (!target.matches(':focus-visible')) return;
@@ -68,14 +62,12 @@ export function useJourney(
   );
 }
 
-/** Page position of a point of a pinned section, given in screens. */
 function yOf(root: HTMLElement, section: SectionKey, x: number) {
   const { top, height } = root.getBoundingClientRect();
   const length = height - window.innerHeight;
   return window.scrollY + top + length * clamp(x / LENGTH[section]);
 }
 
-/** Scrolls to a point of a pinned section, given in screens. */
 export function scrollToStop(
   root: HTMLElement | null,
   section: SectionKey,

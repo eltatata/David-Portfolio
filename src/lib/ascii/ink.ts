@@ -1,10 +1,5 @@
 import { clamp } from '@/lib/math';
 
-/**
- * Scenes paint with pure key colours, one per corner of the RGB cube, so the
- * hue of any pixel can be read back from three bits even after antialiasing.
- * The real colours are design tokens (`--tone-*` in globals.css).
- */
 export const HUES = [
   'ion',
   'green',
@@ -18,6 +13,10 @@ export type Hue = (typeof HUES)[number];
 
 export const LEVELS = 8;
 
+/**
+ * Not the real colours, which are the `--tone-*` tokens. One corner of the RGB
+ * cube each, so three bits give back the hue of a pixel, antialiased or not.
+ */
 const KEYS: Record<Hue, [number, number, number]> = {
   ion: [0, 0, 1],
   green: [0, 1, 0],
@@ -31,7 +30,6 @@ const KEYS: Record<Hue, [number, number, number]> = {
 const STEPS = 48;
 const cache = new Map<Hue, string[]>();
 
-/** Paint of a hue at a brightness from 0 to 1. */
 export function ink(hue: Hue, value = 1): string {
   let shades = cache.get(hue);
   if (!shades) {
@@ -46,7 +44,7 @@ export function ink(hue: Hue, value = 1): string {
   return shades[step];
 }
 
-/** Hue index for the three bits (blue, green, red) of a key colour. */
+/** Indexed by the bits of a key colour: 4 is red, 2 green and 1 blue. */
 export const HUE_OF_BITS = [
   HUES.indexOf('bone'),
   HUES.indexOf('ion'),

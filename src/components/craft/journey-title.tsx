@@ -3,7 +3,6 @@ interface JourneyTitleProps {
   legend: string;
 }
 
-/** The title that opens a section: on its own first, then out of the way. */
 export function JourneyTitle({ title, legend }: JourneyTitleProps) {
   return (
     <header

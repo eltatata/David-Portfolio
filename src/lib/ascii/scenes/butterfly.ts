@@ -2,7 +2,6 @@ import { clamp, lerp, ramp } from '@/lib/math';
 import type { Engine } from '../engine';
 import type { Pen } from '../pen';
 
-/** One right-hand pair of wings, in a box of roughly 100 × 110. */
 function foreWing(c: OffscreenCanvasRenderingContext2D) {
   c.moveTo(1, -8);
   c.bezierCurveTo(12, -40, 40, -62, 66, -56);
@@ -68,10 +67,6 @@ function wings(pen: Pen, open: number, draw: (pen: Pen) => void) {
   }
 }
 
-/**
- * The curtain: closed wings that open and grow past the screen. Whatever they
- * sweep over is cut out of the canvas, and the page is underneath.
- */
 export function butterfly(engine: Engine, t: number) {
   const { width, height, compact } = engine;
   const size = Math.min(height / (compact ? 130 : 155), width / 150);
@@ -119,5 +114,5 @@ export function butterfly(engine: Engine, t: number) {
   } else {
     engine.show(picture);
   }
-  engine.cut(picture);
+  engine.cutOutIon(picture);
 }

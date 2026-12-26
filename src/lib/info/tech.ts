@@ -33,7 +33,6 @@ import {
 import { VscAzure, VscAzureDevops } from 'react-icons/vsc';
 import type { Tech } from '@/lib/interfaces';
 
-/** Every technology the page names, once. Brand names aren't translated. */
 export const TECH = {
   aiSdk: { name: 'AI SDK', icon: SiVercel },
   authjs: { name: 'Auth.js', icon: SiAuth0 },

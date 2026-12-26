@@ -36,7 +36,7 @@ export function Contact({ children }: { children: ReactNode }) {
     return {
       camera: arrived - 1,
       travel: () => 'none',
-      frame: arrived,
+      frameOpacity: arrived,
     };
   });
 

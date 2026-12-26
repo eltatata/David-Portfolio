@@ -3,8 +3,8 @@ import type { Hue } from '../ink';
 import type { Pen, Point } from '../pen';
 
 /**
- * The studio. Every instrument is drawn in a box of 160 × 110 centred on 0,0
- * and plays itself: `t` is time and `u` the scroll progress around its stop.
+ * Fits in 160 × 110 centred on 0,0. `t` is time and `u` the scroll progress
+ * around its stop.
  */
 export type Instrument = (pen: Pen, t: number, u: number) => void;
 
@@ -35,7 +35,6 @@ function knob(
 const wobble = (t: number, seed: number) =>
   0.5 + 0.4 * Math.sin(t * 0.6 + seed * 2.4);
 
-/** Polyphonic synthesizer: panel of knobs over a keyboard that plays. */
 export const synth: Instrument = (pen, t, u) => {
   const back = -44;
   const panel = 2;
@@ -166,7 +165,6 @@ export const synth: Instrument = (pen, t, u) => {
   );
 };
 
-/** Oscilloscope: a sine that folds into a square and then a Lissajous. */
 export const oscilloscope: Instrument = (pen, t, u) => {
   pen.path(
     (c) => {
@@ -237,6 +235,7 @@ export const oscilloscope: Instrument = (pen, t, u) => {
   }
 };
 
+const CASE_BOTTOM = 54;
 const PATCHES: [number, number, number, number, Hue][] = [
   [-66, -20, -20, 14, 'amber'],
   [-50, 38, 4, -20, 'plum'],
@@ -247,7 +246,6 @@ const PATCHES: [number, number, number, number, Hue][] = [
   [34, -20, 66, 38, 'green'],
 ];
 
-/** Modular synthesizer: two rows of modules under a tangle of patch cables. */
 export const modular: Instrument = (pen, t, u) => {
   pen.panel(-80, -54, 160, 108, 'amber', 0.75, 0, 2, 1);
   for (let row = 0; row < 2; row++) {
@@ -275,13 +273,11 @@ export const modular: Instrument = (pen, t, u) => {
     }
   }
   PATCHES.forEach(([x0, y0, x1, y1, hue], i) => {
-    // Cables plug in one by one as the scroll advances.
     const plugged = ramp(u, 0.12 + i * 0.045, 0.24 + i * 0.045);
     if (plugged <= 0) return;
     const ex = lerp(x0, x1, plugged);
     const ey = lerp(Math.min(y0 + 30, 44), y1, plugged);
-    // Never lower than the case, plugged or not.
-    const slack = Math.min(26, 54 - Math.max(y0, ey));
+    const slack = Math.min(26, CASE_BOTTOM - Math.max(y0, ey));
     const sag = slack + Math.sin(t * 0.9 + i) * 2;
     pen.path(
       (c) => {
@@ -309,7 +305,6 @@ const PATTERNS = [
   0b0100100001001000,
 ];
 
-/** Drum machine: sixteen pads, a step sequencer and its running light. */
 export const drums: Instrument = (pen, t, u) => {
   pen.panel(-80, -54, 160, 108, 'bone', 0.62, 0, 4, 0.8);
   const step = Math.floor(t * 3 + u * 16) % 16;
@@ -368,7 +363,6 @@ export const drums: Instrument = (pen, t, u) => {
   }
 };
 
-/** A microphone on a gooseneck. */
 function microphone(pen: Pen) {
   pen.path(
     (c) => {
@@ -435,7 +429,6 @@ function microphone(pen: Pen) {
   );
 }
 
-/** Vocoder: a voice goes into the microphone and comes out as bands. */
 export const vocoder: Instrument = (pen, t, u) => {
   pen.panel(-24, -40, 104, 88, 'bone', 0.7, 0, 3, 0.7);
   pen.panel(-18, -34, 92, 38, 'plum', 0.7, 0.05, 0, 0.5);
@@ -498,7 +491,6 @@ function reel(pen: Pen, x: number, y: number, tape: number, angle: number) {
   pen.disc(x, y, 2.6, 'bone', 0);
 }
 
-/** Reel-to-reel tape recorder: where everything played ends up. */
 export const recorder: Instrument = (pen, t, u) => {
   pen.panel(-80, -56, 160, 112, 'bone', 0.62, 0, 4, 0.8);
   const angle = t * 1.1 + u * 9;

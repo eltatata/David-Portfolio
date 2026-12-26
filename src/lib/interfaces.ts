@@ -11,7 +11,6 @@ export interface Experience {
   company: string;
   description: string[];
   techStack: readonly Tech[];
-  /** An ongoing role. */
   current: boolean;
 }
 

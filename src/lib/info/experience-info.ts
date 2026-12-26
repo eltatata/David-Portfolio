@@ -2,7 +2,6 @@ import type { TFunction } from 'i18next';
 import type { Experience } from '@/lib/interfaces';
 import { TECH } from './tech';
 
-/** Newest first, like the `jobs` in the translations. */
 const ROLES = [
   {
     job: 'job1',

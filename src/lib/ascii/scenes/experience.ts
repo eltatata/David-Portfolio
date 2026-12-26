@@ -22,31 +22,26 @@ import { WAVES, waveAt } from './waves';
 
 interface Station {
   draw: Instrument;
-  /** Where its characters go when it lets go of them. */
   exit: (px: number, py: number, place: Box) => [number, number];
-  /** How it sounds in the air around it. Some are dry. */
   echo?: {
     hue: Hue;
-    /** Radius multiplier for an angle: the shape of the wave front. */
-    shape: (angle: number, ring: number, time: number) => number;
+    radiusAt: (angle: number, ring: number, time: number) => number;
   };
 }
 
-/** One per role, in the order of the page. */
+/** One per role: same order and length as `ROLES`. */
 const STUDIO: Station[] = [
   {
     draw: synth,
-    // The keys drop, the panel barely.
     exit: (_, py, p) => [0, p.h * (0.2 + (py - p.y) / p.h)],
     echo: {
       hue: 'plum',
-      shape: (a, k, t) =>
+      radiusAt: (a, k, t) =>
         1 + 0.06 * Math.sin(a * 5 + t * 0.6 + k) + 0.03 * Math.sin(a * 9 - t),
     },
   },
   {
     draw: oscilloscope,
-    // A tube that switches off: everything falls into one bright line.
     exit: (px, py, p) => [
       (px - p.x - p.w / 2) * 0.9,
       (p.y + p.h / 2 - py) * 2.2,
@@ -54,31 +49,27 @@ const STUDIO: Station[] = [
   },
   {
     draw: modular,
-    // Cables pulled out upwards.
     exit: (px, _, p) => [(px - p.x - p.w / 2) * 0.3, -p.h * 0.9],
     echo: {
       hue: 'plum',
-      // Petals, turning slowly.
-      shape: (a, k, t) => 0.86 + 0.2 * Math.abs(Math.sin(a * 3 + t * 0.2 + k)),
+      radiusAt: (a, k, t) =>
+        0.86 + 0.2 * Math.abs(Math.sin(a * 3 + t * 0.2 + k)),
     },
   },
   {
     draw: drums,
-    // A hit: straight out from the centre.
     exit: (px, py, p) => [
       (px - p.x - p.w / 2) * 1.6,
       (py - p.y - p.h / 2) * 1.6,
     ],
     echo: {
       hue: 'vermilion',
-      // Square fronts, like the pads.
-      shape: (a) =>
+      radiusAt: (a) =>
         0.94 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)), 0.74),
     },
   },
   {
     draw: vocoder,
-    // Breath: carried sideways, further the higher it is.
     exit: (_, py, p) => [p.w * (0.3 + (1 - (py - p.y) / p.h) * 0.8), 0],
   },
   {
@@ -87,15 +78,12 @@ const STUDIO: Station[] = [
   },
 ];
 
-/** Room for an instrument, slightly larger than its own box. */
 const BOX_W = 172;
 const BOX_H = 124;
 
-/** Distance between instruments, as a fraction of the screen width. */
 const spacing = (engine: Engine) =>
   engine.width * (engine.compact ? 1.1 : 0.74);
 
-/** The cable: hangs between instruments and carries what they play. */
 function cable(engine: Engine, pen: Pen, camera: number, converge: number) {
   const { width, time, compact } = engine;
   const box = engine.roomIn(engine.boxes.experience);
@@ -116,9 +104,8 @@ function cable(engine: Engine, pen: Pen, camera: number, converge: number) {
     );
   };
 
-  // The cable plugs into one side of an instrument and leaves by the other.
   const half = 80 * Math.min(box.w / BOX_W, box.h / BOX_H);
-  const behind = (x: number) => {
+  const isBehindInstrument = (x: number) => {
     const world = (x - centre) / gap + camera;
     const stop = clamp(Math.round(world), 0, STUDIO.length - 1);
     return Math.abs(world - stop) * gap < half;
@@ -131,7 +118,7 @@ function cable(engine: Engine, pen: Pen, camera: number, converge: number) {
     const own = ramp(converge, i * 0.08, 0.7 + i * 0.1);
     let points: Point[] = [];
     for (let x = -pen.cell; x <= width + pen.cell; x += pen.cell) {
-      if (own >= 1 && behind(x)) {
+      if (own >= 1 && isBehindInstrument(x)) {
         pen.line(points, hue, 0.85, 0.6);
         points = [];
         continue;
@@ -142,7 +129,6 @@ function cable(engine: Engine, pen: Pen, camera: number, converge: number) {
   }
 }
 
-/** Rings of sound that leave the instrument and die in the dark. */
 function echoes(engine: Engine, pen: Pen, x: number, i: number, power: number) {
   const { echo } = STUDIO[i];
   if (!echo) return;
@@ -155,15 +141,14 @@ function echoes(engine: Engine, pen: Pen, x: number, i: number, power: number) {
     const points: Point[] = [];
     for (let n = 0; n <= 90; n++) {
       const a = (n / 90) * TAU;
-      const reach = r * echo.shape(a, k, time);
+      const reach = r * echo.radiusAt(a, k, time);
       points.push([x + Math.cos(a) * reach, cy + Math.sin(a) * reach * 0.72]);
     }
     pen.line(points, echo.hue, power * 0.5 * (1 - at) * (at * 3 + 0.2), 0.5);
   }
 }
 
-/** The tape of the last machine, let loose: a spiral that fills the dark. */
-function tape(engine: Engine, pen: Pen, length: number) {
+function looseTape(engine: Engine, pen: Pen, length: number) {
   const { width, height, time } = engine;
   const box = engine.roomIn(engine.boxes.experience);
   const cx = box.x + box.w * 0.5;
@@ -184,10 +169,6 @@ function tape(engine: Engine, pen: Pen, length: number) {
   pen.line(points, 'amber', 0.9, 0.8);
 }
 
-/**
- * The studio: a sideways journey past six instruments, all wired to the same
- * cable. Each one assembles out of loose characters as it arrives.
- */
 export function experience(engine: Engine, x: number) {
   const { time } = engine;
   const box = engine.roomIn(engine.boxes.experience);
@@ -199,7 +180,7 @@ export function experience(engine: Engine, x: number) {
   if (out > 0) {
     const last = STUDIO[STUDIO.length - 1];
     const spool = engine.paint('signal', (pen) =>
-      tape(engine, pen, ramp(out, 0, 0.55)),
+      looseTape(engine, pen, ramp(out, 0, 0.55)),
     );
     if (out > 0.5) {
       const space = engine.paint('dust', (pen) => dust(pen, engine, 0));
@@ -246,7 +227,6 @@ export function experience(engine: Engine, x: number) {
       engine.show(grid);
       return;
     }
-    // The side that is entering or leaving the screen goes first.
     const side = Math.sign(distance);
     engine.scatter(
       grid,

@@ -1,14 +1,13 @@
-import { clamp, lerp, ramp, random, TAU } from '@/lib/math';
+import { clamp, lerp, ramp, seededRandom, TAU } from '@/lib/math';
 import type { Hue } from '../ink';
 import type { Pen, Point } from '../pen';
 
 /**
- * The physics. Every phenomenon is drawn in a box of 160 × 150 centred on
- * 0,0; `t` is time and `u` the scroll progress around its project.
+ * Fits in 160 × 150 centred on 0,0. `t` is time and `u` the scroll progress
+ * around its project.
  */
 export type Phenomenon = (pen: Pen, t: number, u: number) => void;
 
-/** Turns a point around the vertical axis and tips it towards the viewer. */
 function project(x: number, y: number, z: number, spin: number, tip: number) {
   const x1 = x * Math.cos(spin) + z * Math.sin(spin);
   const z1 = z * Math.cos(spin) - x * Math.sin(spin);
@@ -22,13 +21,13 @@ const SIDE = 4;
 const ATOMS = Array.from({ length: SIDE ** 3 }, (_, i) => {
   const at = [i % SIDE, Math.floor(i / SIDE) % SIDE, Math.floor(i / SIDE ** 2)];
   const [x, y, z] = at.map((v) => (v - (SIDE - 1) / 2) * 29);
-  const angle = random(i, 12.98) * TAU;
-  const lift = (random(i, 78.23) - 0.5) * 2;
-  const far = 70 + random(i, 37.71) * 70;
+  const angle = seededRandom(i, 12.98) * TAU;
+  const lift = (seededRandom(i, 78.23) - 0.5) * 2;
+  const far = 70 + seededRandom(i, 37.71) * 70;
   return {
     home: [x, y, z],
     loose: [Math.cos(angle) * far, lift * 74, Math.sin(angle) * far],
-    wait: random(i, 91.17) * 0.5,
+    wait: seededRandom(i, 91.17) * 0.5,
     at,
   };
 });
@@ -39,7 +38,6 @@ const BONDS = ATOMS.flatMap((a, i) =>
   }),
 );
 
-/** Loose particles that settle into a crystal: noise becoming structure. */
 const crystal: Phenomenon = (pen, t, u) => {
   const order = ramp(u, 0.16, 0.5);
   const spin = t * 0.22 + u * 1.5;
@@ -77,15 +75,14 @@ const crystal: Phenomenon = (pen, t, u) => {
 };
 
 const TRACKS = Array.from({ length: 26 }, (_, i) => ({
-  angle: random(i, 45.16) * TAU,
-  bend: (random(i, 23.42) - 0.5) * 3.4,
-  reach: 0.55 + random(i, 67.9) * 0.55,
+  angle: seededRandom(i, 45.16) * TAU,
+  bend: (seededRandom(i, 23.42) - 0.5) * 3.4,
+  reach: 0.55 + seededRandom(i, 67.9) * 0.55,
   hue: (['amber', 'ion', 'amber', 'bone', 'vermilion'] as const)[i % 5],
 }));
 
-/** Cross-section of a collider: two beams, one event, tracks in a magnet. */
 const collider: Phenomenon = (pen, t, u) => {
-  // One event per scroll through the stop, and an echo every few seconds.
+  // The scroll causes the first collision; after it, time repeats them.
   const shot = u < 0.34 ? ramp(u, 0.08, 0.34) : 1 + ((t * 0.22) % 1);
   const approach = clamp(shot);
   const burst = shot >= 1 ? ramp(shot - 1, 0, 0.35) : 0;
@@ -155,7 +152,6 @@ const collider: Phenomenon = (pen, t, u) => {
   pen.disc(0, 0, 4 + flash * 13, 'bone', 1 - ageing * 0.4);
 };
 
-/** A page of a calendar, seven by five, pulled in by a mass. */
 function calendar(pen: Pen, mass: number) {
   const pull = (x: number, y: number): Point => {
     const r = Math.hypot(x, y) + 0.001;
@@ -184,10 +180,6 @@ function calendar(pen: Pen, mass: number) {
   for (const line of lines) pen.line(line, 'ion', 0.36, 0.45);
 }
 
-/**
- * Black hole: accretion disc seen almost edge-on, its far side lifted over
- * the shadow by the lens, on a calendar grid that bends towards it.
- */
 const blackHole: Phenomenon = (pen, t, u) => {
   const mass = ramp(u, 0.1, 0.42);
   const shadow = 23 * mass;
@@ -196,7 +188,6 @@ const blackHole: Phenomenon = (pen, t, u) => {
   calendar(pen, mass);
   if (mass <= 0.02) return;
 
-  // Brightness of a point of the disc: hot inside, beamed on one side.
   const glow = (angle: number, k: number) => {
     const beam = 0.74 - 0.26 * Math.cos(angle);
     const clump =
@@ -228,7 +219,7 @@ const blackHole: Phenomenon = (pen, t, u) => {
     }
   };
 
-  // Far half of the disc, then its image bent above and below the shadow.
+  // Back to front: the far half, its image bent by gravity, the near half.
   disc(Math.PI, TAU);
   pen.disc(0, 0, shadow * 1.18, 'bone', 0);
   for (let i = 6; i >= 0; i--) {
@@ -277,7 +268,6 @@ const PLANETS: {
 ];
 const ORBIT_TILT = 0.52;
 
-/** Orbits: every body on its own track, all of them on time. */
 const orbits: Phenomenon = (pen, t, u) => {
   const unfold = ramp(u, 0.08, 0.4);
   const { ctx } = pen;
@@ -295,7 +285,6 @@ const orbits: Phenomenon = (pen, t, u) => {
 
   for (const { r, grown, hue, angle } of bodies) {
     pen.arc(0, 0, r * grown, r * grown * ORBIT_TILT, 'bone', 0.5, 0.45);
-    // The stretch just travelled stays lit.
     for (let k = 0; k < 6; k++) {
       const to = angle - k * 0.14;
       pen.arc(
@@ -360,5 +349,5 @@ const orbits: Phenomenon = (pen, t, u) => {
   ctx.restore();
 };
 
-/** One per project, in the order of the page. */
+/** One per project: same order and length as `getProjects`. */
 export const PHENOMENA: Phenomenon[] = [crystal, collider, blackHole, orbits];

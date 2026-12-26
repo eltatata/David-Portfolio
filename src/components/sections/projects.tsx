@@ -17,7 +17,7 @@ import {
   stopCentre,
   stopProgress,
   TITLE_AT,
-  titleAt,
+  titleOpacityAt,
 } from '@/lib/ascii/score';
 import { GITHUB_URL } from '@/lib/info/profile';
 import { getProjects } from '@/lib/info/projects-info';
@@ -33,9 +33,8 @@ export function Projects() {
     const leaving = clamp((x - END + 0.15) / 0.3);
     return {
       camera: cameraAt(x, JOURNEY) + leaving * 0.4,
-      title: titleAt(x),
+      titleOpacity: titleOpacityAt(x),
       progress: (i) => stopProgress(x, i, JOURNEY),
-      // Forward, not sideways: what comes is small and what goes is large.
       travel: (distance) => `scale(${clamp(1 - distance * 0.5, 0.6, 1.5)})`,
     };
   });

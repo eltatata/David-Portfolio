@@ -1,18 +1,14 @@
-import { random, TAU } from '@/lib/math';
+import { seededRandom, TAU } from '@/lib/math';
 import type { Engine } from '../engine';
 import type { Pen } from '../pen';
 
 const COUNT = 420;
 const PARTICLES = Array.from({ length: COUNT }, (_, i) => ({
-  angle: random(i, 12.98) * TAU,
-  far: random(i, 78.23),
-  z: random(i, 37.71),
+  angle: seededRandom(i, 12.98) * TAU,
+  far: seededRandom(i, 78.23),
+  z: seededRandom(i, 37.71),
 }));
 
-/**
- * Loose particles seen from inside, flying past as the camera goes deeper.
- * It is the void the physics happens in, and what the last tape turns into.
- */
 export function dust(pen: Pen, engine: Engine, depth: number, rush = 0) {
   const { width, height, time, cell } = engine;
   const box = engine.boxes.projects;

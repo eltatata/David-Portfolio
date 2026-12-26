@@ -7,13 +7,11 @@ const LAYERS = [3, 5, 4, 2];
 const NODES = LAYERS.flatMap((count, layer) =>
   Array.from({ length: count }, (_, i) => ({
     layer,
-    // -1 to 1 on both axes.
     x: (layer / (LAYERS.length - 1)) * 2 - 1,
     y: ((i + 0.5) / count) * 2 - 1,
     seed: layer * 7.3 + i * 2.9,
   })),
 );
-/** Each node only talks to those at about its height: a web, not a tangle. */
 const EDGES = NODES.flatMap((a, i) =>
   NODES.flatMap((b, j) =>
     b.layer === a.layer + 1 && Math.abs(a.y - b.y) < 0.72
@@ -22,8 +20,7 @@ const EDGES = NODES.flatMap((a, i) =>
   ),
 );
 
-/** Lines of a program, as indent and length of each token. */
-const PROGRAM: [number, number[]][] = [
+const PROGRAM: [indent: number, tokenLengths: number[]][] = [
   [0, [6, 9, 3]],
   [1, [5, 12]],
   [1, [8, 4, 7]],
@@ -35,11 +32,7 @@ const PROGRAM: [number, number[]][] = [
 ];
 const TOKEN_HUES: Hue[] = ['green', 'bone', 'amber', 'ion'];
 
-/**
- * Writes the program as things settle, one line per row. Returns where each
- * line ends, for it to feed the network.
- */
-function program(pen: Pen, area: Box, gather: number) {
+function writeProgram(pen: Pen, area: Box, gather: number) {
   const lineH = (area.h * 0.86) / PROGRAM.length;
   const unit = area.w / 24;
   return PROGRAM.map(([indent, tokens], row): Point => {
@@ -61,11 +54,6 @@ function program(pen: Pen, area: Box, gather: number) {
   });
 }
 
-/**
- * The end of the trip: code on one side composes itself, becomes data, goes
- * through a neural network and comes out as two calm signals, one per link.
- * `gather` goes from 0 (everything still moving) to 1 (at rest).
- */
 export function network(pen: Pen, engine: Engine, gather: number) {
   const { time, compact } = engine;
   const box = engine.roomIn(engine.boxes.contact);
@@ -99,8 +87,8 @@ export function network(pen: Pen, engine: Engine, gather: number) {
   });
 
   const width = area.x - box.x - box.w * 0.05;
-  const heads = program(pen, { ...area, x: box.x, w: width }, gather);
-  heads.forEach(([x, y], i) => {
+  const lineEnds = writeProgram(pen, { ...area, x: box.x, w: width }, gather);
+  lineEnds.forEach(([x, y], i) => {
     const target = place[i % LAYERS[0]];
     const middle = (x + target[0]) / 2;
     pen.path(

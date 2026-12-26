@@ -14,7 +14,7 @@ import {
   stopCentre,
   stopProgress,
   TITLE_AT,
-  titleAt,
+  titleOpacityAt,
 } from '@/lib/ascii/score';
 import { getExperiences } from '@/lib/info/experience-info';
 import { clamp, plateau } from '@/lib/math';
@@ -35,10 +35,10 @@ export function Experience() {
     setActive(clamp(Math.round(camera), 0, EXPERIENCE.count - 1));
     return {
       camera: camera + leaving * 0.4,
-      title: titleAt(x),
+      titleOpacity: titleOpacityAt(x),
       progress: (i) => stopProgress(x, i, EXPERIENCE),
       travel: (distance) => `translate3d(${distance * 16}vw,0,0)`,
-      frame: plateau(x, 0.6, 0.95, END - 0.2, END + 0.1),
+      frameOpacity: plateau(x, 0.6, 0.95, END - 0.2, END + 0.1),
     };
   });
 

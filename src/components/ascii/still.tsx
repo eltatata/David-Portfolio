@@ -3,12 +3,11 @@ import { cn } from '@/lib/utils';
 
 interface StillProps {
   section: SectionKey;
-  /** Moment of the scene to draw, in screens from its start. */
   at: number;
   className?: string;
 }
 
-/** A scene drawn once, for pages that flow. Filled by `AsciiStage`. */
+/** Stays empty until `exhibit`, in the conductor, draws the scene in it. */
 export function Still({ section, at, className }: StillProps) {
   return (
     <div

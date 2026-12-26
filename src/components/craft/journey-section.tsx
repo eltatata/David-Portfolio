@@ -5,12 +5,10 @@ interface JourneySectionProps {
   ref: Ref<HTMLElement>;
   id: string;
   section: SectionKey;
-  /** Where its anchor lands, in screens from the start. */
   titleAt?: number;
   children: ReactNode;
 }
 
-/** A section as tall as its score says, for `useJourney` to tie to the scroll. */
 export function JourneySection({
   ref,
   id,

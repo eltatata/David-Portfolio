@@ -1,8 +1,7 @@
 /* Only the code: classes named in docs and skills would end up in the CSS. */
 @import 'tailwindcss' source('..');
 
-/* Sections are pinned and travelled by scroll only here; everywhere else the
-   page flows. PINNED in lib/motion/voyage.ts must say the same. */
+/* PINNED in lib/motion/voyage.ts must say the same. */
 @custom-variant pinned {
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
     @slot;
@@ -32,9 +31,6 @@
   --hairline: oklch(0.305 0.018 156);
   --ring: var(--primary);
 
-  /* Inks of the ASCII canvas. Green and bone run through every scene; the
-     others belong to a theme: jade and vermilion are dancheong, amber and plum
-     the lights of a synth, amber and ion the disc and the beam of physics. */
   --tone-bone: oklch(0.93 0.012 130);
   --tone-green: var(--primary);
   --tone-jade: oklch(0.6 0.085 178);
@@ -130,8 +126,6 @@
     border-top: 1px solid var(--hairline);
   }
 
-  /* A section that holds its stage still while the scroll moves the scene.
-     Each one starts where the previous one lets go, so there is no seam. */
   .journey {
     position: relative;
     scroll-margin-top: 4rem;
@@ -141,6 +135,7 @@
       pointer-events: none;
       scroll-margin-top: calc(var(--title-at, 0) * -100svh);
 
+      /* Starts where the previous one lets go, so there is no seam. */
       & + & {
         margin-top: -100svh;
       }
@@ -167,7 +162,6 @@
     }
   }
 
-  /* Text that doesn't fit is read as the scroll goes on. */
   [data-cut] {
     mask-image: linear-gradient(
       transparent,
@@ -177,10 +171,7 @@
     );
   }
 
-  /* The butterfly has the screen to itself. The curtain covers the hero until
-     the wings are drawn; from then on the text is hidden, because they uncover
-     the scene behind it. If the script is late the animations open the page
-     anyway: nobody waits for an entrance. */
+  /* If the script is late, the *-timeout animations open the page anyway. */
   .curtain {
     display: none;
   }

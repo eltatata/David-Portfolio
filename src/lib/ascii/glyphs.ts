@@ -3,11 +3,10 @@ import { HUES, LEVELS } from './ink';
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
-/** Glyphs a cell may take when it is matched by shape. */
 const SHAPES = ' .\'`,:;-_~"^=+*/\\|()<>[]{}!ixvo#%&@';
 const EXTRA = '·°01X';
 
-/** Hangul jamo, drawn as strokes because no web font on the page has them. */
+/** Drawn as strokes because no web font on the page has them. */
 const JAMO: Record<string, (c: Ctx) => void> = {
   ㄱ: (c) => trace(c, [0.14, 0.26, 0.82, 0.26, 0.82, 0.78]),
   ㄴ: (c) => trace(c, [0.2, 0.22, 0.2, 0.74, 0.88, 0.74]),
@@ -35,18 +34,13 @@ function ring(c: Ctx, y: number, r: number) {
 
 export const GLYPHS = [...SHAPES, ...EXTRA, ...Object.keys(JAMO)];
 export const EMPTY = 0;
-/** Not a glyph: the cell is cut out of the canvas. */
+/** Not a glyph but a hole in the canvas. */
 export const OPEN = 255;
 
 const indexOf = (char: string) => Math.max(0, GLYPHS.indexOf(char));
 
-/**
- * Characters used to fill flat areas, from sparse to dense. Each scene speaks
- * with its own: jamo in Korea, signal marks in the studio, dust in space and
- * syntax at the end.
- */
-const tiers = (...rows: string[]) =>
-  rows.map((row) => Uint8Array.from([...row], indexOf));
+const tiers = (...sparseToDense: string[]) =>
+  sparseToDense.map((row) => Uint8Array.from([...row], indexOf));
 
 export const TEXTURES = {
   wing: tiers('.', ':·', '~=', 'vx', 'Xo', '%&'),
@@ -85,7 +79,6 @@ function drawGlyph(
   ctx.fillText(char, x + w / 2, y + h * 0.53);
 }
 
-/** Every glyph in every hue and brightness, already on the page background. */
 export function buildAtlas(
   w: number,
   h: number,
@@ -115,10 +108,7 @@ export function buildAtlas(
   return atlas;
 }
 
-/**
- * Returns a function that finds the glyph whose ink is distributed most like
- * the samples of a cell. Answers are memoised by the quantised samples.
- */
+/** The result finds the glyph whose ink is spread most like a cell's samples. */
 export function buildMatcher(family: string): (key: number) => number {
   const w = 16;
   const h = 32;

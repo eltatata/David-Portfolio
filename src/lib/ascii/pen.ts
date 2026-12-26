@@ -11,8 +11,8 @@ export interface Box {
 export type Point = [number, number];
 
 /**
- * Vector drawing in page pixels. Stroke widths are given in character cells,
- * so a line of width 1 stays legible as characters at any scale.
+ * Stroke widths are in character cells, so lines stay legible at any scale.
+ * A value of 0 paints black, which hides what is behind.
  */
 export class Pen {
   private scale = 1;
@@ -22,9 +22,6 @@ export class Pen {
     readonly cell: number,
   ) {}
 
-  /**
-   * Draws in a local space of w × h, centred on 0,0 and fitted inside `box`.
-   */
   fit(box: Box, w: number, h: number, draw: () => void, zoom = 1) {
     const scale = Math.min(box.w / w, box.h / h) * zoom;
     this.at(box.x + box.w / 2, box.y + box.h / 2, scale, draw);
@@ -59,7 +56,6 @@ export class Pen {
     this.stroke(hue, value, width);
   }
 
-  /** Filled shape. A value of 0 paints black, which hides what is behind. */
   fill(points: Point[], hue: Hue, value = 1) {
     this.trace(points, true);
     this.ctx.fillStyle = ink(hue, value);
@@ -71,7 +67,6 @@ export class Pen {
     this.ctx.fillRect(x, y, w, h);
   }
 
-  /** Outlined box with an opaque, dim interior. */
   panel(
     x: number,
     y: number,
@@ -114,7 +109,6 @@ export class Pen {
     this.stroke(hue, value, width);
   }
 
-  /** Canvas path commands, for curves. */
   path(
     build: (ctx: OffscreenCanvasRenderingContext2D) => void,
     hue: Hue,

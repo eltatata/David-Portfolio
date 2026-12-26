@@ -1,10 +1,7 @@
-/** Seconds the butterfly takes from its first frame to a usable page. */
-const CURTAIN = 1.3;
-/** The most that is left of it once the visitor does anything. */
-const HURRY = 0.18;
+const CURTAIN_SECONDS = 1.3;
+const HURRIED_SECONDS = 0.18;
 const SKIPS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
 
-/** A canvas that fills its host and is drawn from the worker. */
 export function addCanvas(host: HTMLElement) {
   const canvas = document.createElement('canvas');
   canvas.className = 'block h-full w-full';
@@ -12,14 +9,10 @@ export function addCanvas(host: HTMLElement) {
   return canvas.transferControlToOffscreen();
 }
 
-/**
- * The butterfly that opens the page, on the hero's `[data-curtain]`. It keeps
- * the time and tells globals.css, through `<html>`, what to show meanwhile.
- */
+/** globals.css hides and shows the text from the state this sets on `<html>`. */
 export function openEntrance() {
   const root = document.documentElement;
   const curtain = document.querySelector<HTMLElement>('[data-curtain]');
-  // Whoever lands halfway down the page has no use for an entrance.
   let active =
     curtain !== null && window.scrollY < 8 && !('open' in root.dataset);
   let progress = 0;
@@ -51,26 +44,24 @@ export function openEntrance() {
     get active() {
       return active;
     },
-    /** The worker can draw. */
     start() {
       if (!active || !curtain) return;
-      // The curtain gave up waiting: the page is already open.
+      // The CSS timeout has already opened the page.
       if (getComputedStyle(curtain).visibility === 'hidden') return finish();
       root.dataset.opening = '';
       curtain.style.animation = 'none';
     },
-    /** The worker says it has drawn a frame. */
     drawn() {
       if (!active || !curtain) return;
-      // The plain cover goes only when the butterfly is surely on screen,
-      // which is some frames after the worker has drawn it.
+      // A frame reaches the screen some time after the worker has drawn it.
       if (++frames === 4) curtain.dataset.playing = '';
     },
-    /** Progress for the next frame, or null once the page is open. */
     advance() {
       if (!active) return null;
       const now = performance.now() / 1000;
-      if (last) progress += (now - last) / (hurried ? HURRY : CURTAIN);
+      if (last)
+        progress +=
+          (now - last) / (hurried ? HURRIED_SECONDS : CURTAIN_SECONDS);
       last = now;
       if (progress < 1) return progress;
       finish();
