@@ -45,6 +45,15 @@
     -webkit-text-size-adjust: 100%;
     color-scheme: dark;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: color-mix(
+      in oklch,
+      var(--primary) 25%,
+      transparent
+    );
+
+    @media (pointer: fine) {
+      overscroll-behavior-y: none;
+    }
   }
 
   body {
