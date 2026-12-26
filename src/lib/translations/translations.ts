@@ -13,8 +13,10 @@ const en = {
     contact: 'Contact',
     menu: 'Menu',
     close: 'Close',
+    sections: 'Sections',
     language: 'Language',
     skip: 'Skip to content',
+    pause: 'Pause motion',
   },
   about: {
     description:
@@ -161,8 +163,10 @@ const es: typeof en = {
     contact: 'Contacto',
     menu: 'Menú',
     close: 'Cerrar',
+    sections: 'Secciones',
     language: 'Idioma',
     skip: 'Saltar al contenido',
+    pause: 'Pausar movimiento',
   },
   about: {
     description:

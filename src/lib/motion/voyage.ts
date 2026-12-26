@@ -6,13 +6,15 @@ import { SECTIONS, type SectionKey } from '@/lib/ascii/score';
 export const PINNED =
   '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 30rem)';
 
-/** Written by the sections, read by the canvas once per frame. */
+/** Written by the sections and the navbar, read by the canvas once per frame. */
 export const voyage: {
   at: Record<SectionKey, number>;
   quiet: Map<string, QuietArea>;
+  paused: boolean;
 } = {
   at: { about: 0, experience: 0, projects: 0, contact: 0 },
   quiet: new Map(),
+  paused: false,
 };
 
 export function whereabouts() {

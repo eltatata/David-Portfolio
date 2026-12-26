@@ -66,6 +66,7 @@ export function conduct(host: HTMLElement) {
 
   let ready = false;
   let busy = false;
+  let clock = 0;
   let sentAt = 0;
   let sentX = -1;
   const pointer = { x: 0, y: 0, energy: 0 };
@@ -84,7 +85,13 @@ export function conduct(host: HTMLElement) {
     entrance.canvas ? [canvas, entrance.canvas] : [canvas],
   );
 
-  const relayout = () => send({ type: 'layout', layout: readLayout(host) });
+  const forceNextFrame = () => {
+    sentX = -1;
+  };
+  const relayout = () => {
+    send({ type: 'layout', layout: readLayout(host) });
+    forceNextFrame();
+  };
 
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
     if (data.type === 'ready') {
@@ -95,25 +102,27 @@ export function conduct(host: HTMLElement) {
       return;
     }
     busy = false;
+    if (!data.complete) forceNextFrame();
     entrance.drawn();
   };
 
-  const tick = (time: number) => {
+  const tick = (_time: number, delta: number) => {
+    if (!voyage.paused) clock += delta / 1000;
     if (!ready || busy || document.hidden) return;
     const { section, x } = whereabouts();
     const position = SECTIONS.indexOf(section) * 100 + x;
     pointer.energy *= 0.95;
     const still =
       position === sentX && pointer.energy < 0.02 && !entrance.active;
-    if (still && time - sentAt < 1 / IDLE_FPS) return;
+    if (still && (voyage.paused || clock - sentAt < 1 / IDLE_FPS)) return;
 
     busy = true;
-    sentAt = time;
+    sentAt = clock;
     sentX = position;
     send({
       type: 'frame',
       frame: {
-        time,
+        time: clock,
         section,
         x,
         pointer: [pointer.x, pointer.y, pointer.energy],

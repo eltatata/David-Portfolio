@@ -29,8 +29,9 @@ export type ToWorker =
       x: number;
     };
 
-/** Sent back when a message has been drawn, so frames never pile up. */
-export type FromWorker = { type: 'ready' } | { type: 'drawn' };
+/** `complete` is false while the scene of the frame is still loading. */
+export type FromWorker =
+  { type: 'ready' } | { type: 'drawn'; complete: boolean };
 
 interface WorkerScope {
   fonts: FontFaceSet;
@@ -92,7 +93,7 @@ function draw(frame: Frame) {
   const next = SECTIONS[SECTIONS.indexOf(frame.section) + 1];
   void load(frame.section);
   if (next) void load(next);
-  post({ type: 'drawn' });
+  post({ type: 'drawn', complete: scene !== undefined });
 }
 
 self.onmessage = async ({ data }: MessageEvent<ToWorker>) => {

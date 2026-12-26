@@ -1,15 +1,21 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useGSAP } from '@gsap/react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { IconButton } from '@/components/navbar/icon-button';
+import { NAME } from '@/lib/info/profile';
 import { EASE, gsap, MOTION_OK } from '@/lib/motion/gsap';
 import { NAV_ITEMS } from '@/lib/sections';
 import { twoDigits } from '@/lib/utils';
 
-/** The section links as a full-screen dialog. Open for as long as it exists. */
-export function MobileMenu({ onClose }: { onClose: () => void }) {
+interface MobileMenuProps {
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export function MobileMenu({ onClose, children }: MobileMenuProps) {
   const { t } = useTranslation();
   const overlay = useRef<HTMLDivElement>(null);
 
@@ -57,11 +63,14 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
       opposite.focus();
     };
 
+    const desktop = window.matchMedia('(width >= 64rem)');
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', onClose);
     return () => {
       document.body.style.overflow = '';
       document.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', onClose);
     };
   }, [onClose]);
 
@@ -74,20 +83,19 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-60 flex flex-col overscroll-contain bg-background lg:hidden"
     >
       <div className="gutter flex h-16 shrink-0 items-center justify-between border-b border-hairline">
-        <span className="type-label">David Tabares Seguro</span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('nav.close')}
-          autoFocus
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-hairline transition-colors hover:border-foreground"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <span translate="no" className="type-label">
+          {NAME}
+        </span>
+        <div className="flex items-center gap-2">
+          {children}
+          <IconButton onClick={onClose} aria-label={t('nav.close')} autoFocus>
+            <X className="h-4 w-4" aria-hidden="true" />
+          </IconButton>
+        </div>
       </div>
 
       <nav
-        aria-label="Sections"
+        aria-label={t('nav.sections')}
         className="gutter flex flex-1 flex-col justify-center"
       >
         <ul>

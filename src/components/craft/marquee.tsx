@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap, MOTION_OK, ScrollTrigger } from '@/lib/motion/gsap';
+import { voyage } from '@/lib/motion/voyage';
 
 const PIXELS_PER_SECOND = 38;
 const COPIES_IN_MOTION = 3;
@@ -32,6 +33,7 @@ export function Marquee({ children }: { children: ReactNode }) {
         let scrollBoost = 0;
 
         const tick = (_time: number, delta: number) => {
+          if (voyage.paused) return;
           const boost = gsap.utils.clamp(-3, 3, scrollBoost);
           const speed = PIXELS_PER_SECOND * (1 + Math.abs(boost));
           offset -= (speed / 1000) * delta * direction;

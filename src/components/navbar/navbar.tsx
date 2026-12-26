@@ -4,10 +4,13 @@ import { useCallback, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import { useTranslation } from 'react-i18next';
 import { Menu } from 'lucide-react';
+import { IconButton } from '@/components/navbar/icon-button';
 import { LanguageSwitcher } from '@/components/navbar/language-switcher';
 import { MobileMenu } from '@/components/navbar/mobile-menu';
+import { MotionToggle } from '@/components/navbar/motion-toggle';
+import { NAME } from '@/lib/info/profile';
 import { ScrollTrigger } from '@/lib/motion/gsap';
-import { PINNED } from '@/lib/motion/voyage';
+import { PINNED, voyage } from '@/lib/motion/voyage';
 import { NAV_ITEMS } from '@/lib/sections';
 import { cn } from '@/lib/utils';
 
@@ -15,6 +18,7 @@ export function Navbar() {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState<string>(NAV_ITEMS[0].id);
+  const [paused, setPaused] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
 
   useGSAP(() => {
@@ -23,7 +27,6 @@ export function Navbar() {
       id,
       trigger: ScrollTrigger.create({
         trigger: document.getElementById(id),
-        // Pinned sections take over exactly where the previous one ends.
         start: () => (pinned() ? 'top top+=1' : 'top 45%'),
       }),
     }));
@@ -46,6 +49,13 @@ export function Navbar() {
     opener.current?.focus();
   }, []);
 
+  const togglePaused = () => {
+    voyage.paused = !paused;
+    setPaused(!paused);
+  };
+
+  const motionToggle = <MotionToggle paused={paused} onToggle={togglePaused} />;
+
   return (
     <>
       <a
@@ -59,7 +69,7 @@ export function Navbar() {
         <div className="gutter flex h-16 items-center justify-between gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <a
             href="#about-me"
-            className="group flex items-center gap-2.5 lg:justify-self-start"
+            className="flex items-center gap-2.5 py-3 lg:justify-self-start"
           >
             <span
               className="h-1.5 w-1.5 shrink-0 bg-primary"
@@ -70,12 +80,12 @@ export function Navbar() {
               className="type-label whitespace-nowrap text-foreground"
             >
               <span className="sm:hidden">David Tabares</span>
-              <span className="hidden sm:inline">David Tabares Seguro</span>
+              <span className="hidden sm:inline">{NAME}</span>
               <span className="sr-only sm:hidden"> Seguro</span>
             </span>
           </a>
 
-          <nav aria-label="Sections" className="hidden lg:block">
+          <nav aria-label={t('nav.sections')} className="hidden lg:block">
             <ul className="flex items-center gap-7">
               {NAV_ITEMS.map((item) => (
                 <li key={item.key} className="flex">
@@ -104,22 +114,24 @@ export function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2 lg:justify-self-end">
+            <div className="hidden lg:block">{motionToggle}</div>
             <LanguageSwitcher />
-            <button
+            <IconButton
               ref={opener}
-              type="button"
               onClick={() => setMenuOpen(true)}
               aria-label={t('nav.menu')}
               aria-expanded={menuOpen}
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-hairline text-muted-foreground transition-colors hover:border-foreground hover:text-foreground lg:hidden"
+              className="lg:hidden"
             >
-              <Menu className="h-4 w-4" />
-            </button>
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </IconButton>
           </div>
         </div>
       </header>
 
-      {menuOpen ? <MobileMenu onClose={closeMenu} /> : null}
+      {menuOpen ? (
+        <MobileMenu onClose={closeMenu}>{motionToggle}</MobileMenu>
+      ) : null}
     </>
   );
 }
