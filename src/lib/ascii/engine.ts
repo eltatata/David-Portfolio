@@ -152,7 +152,12 @@ export class Engine {
   roomIn(box: Box): Box {
     if (!this.compact) return box;
     const strongest = (test: (area: QuietArea) => boolean) =>
-      this.quiet.filter(test).sort((a, b) => b[4] - a[4])[0];
+      this.quiet
+        .filter(test)
+        .reduce<QuietArea | undefined>(
+          (best, area) => (best && best[4] >= area[4] ? best : area),
+          undefined,
+        );
     const above = strongest(([, y]) => y <= box.y);
     const end = box.y + box.h;
     const drop = (this.height - end) * 0.35;

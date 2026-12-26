@@ -66,7 +66,7 @@ const crystal: Phenomenon = (pen, t, u) => {
       0.45,
     );
   }
-  for (const { x, y, z, k } of atoms.sort((a, b) => b.z - a.z)) {
+  for (const { x, y, z, k } of atoms.toSorted((a, b) => b.z - a.z)) {
     const near = clamp(0.75 - z / 150, 0.25, 1);
     const settled = k > 0.92;
     pen.disc(x, y, 3 + near * 2.4, 'bone', 0);
