@@ -37,9 +37,11 @@ A frame costs between 2 and 7 ms of worker time at 1440×900, and none of it is 
 
 `gsap.ticker` drives everything: Lenis moves the scroll, the sections place their text and write `voyage`, and the conductor posts the frame. A new frame is sent only when the worker has finished the previous one, so a slow device skips frames instead of falling behind. With nothing moving, it goes down to 20 frames per second. With the tab hidden, it stops.
 
+The conductor keeps its own time, `engine.time`, which stands still while the visitor has paused the motion. Frames are then sent only when the scroll or the pointer moves, or when the layout changes.
+
 ## The entrance
 
-The butterfly (`scenes/butterfly.ts`) is drawn on a second canvas, inside the hero's `data-curtain`, and only when the page loads at the top. `CURTAIN` in `entrance.ts` is its length and `HURRY` the most that is left of it after a scroll, click or key.
+The butterfly (`scenes/butterfly.ts`) is drawn on a second canvas, inside the hero's `data-curtain`, and only when the page loads at the top. `CURTAIN_SECONDS` in `entrance.ts` is its length and `HURRIED_SECONDS` the most that is left of it after a scroll, click or key.
 
 `openEntrance` marks its state on `<html>` and `globals.css` does the rest: `data-opening` hides the `veiled` and `curtained` text while the wings move, and `data-open` brings it back. If the script is late, CSS animations open the page by themselves at 2.2 s.
 
@@ -50,7 +52,7 @@ Scenes don't fade. The engine offers:
 - `scatter(grid, amount, direction)`: the characters let go and drift.
 - `morph(from, to, progress)`: the characters of one picture fly to the places of another.
 - Each instrument lets go in its own way (its `exit` in `STUDIO`, `scenes/experience.ts`), and the last one unwinds its tape into the stars of Projects.
-- `cut(grid)`: opens the canvas wherever the grid was painted in `ion`, which is how the butterfly uncovers the page.
+- `cutOutIon(grid)`: opens the canvas wherever the grid was painted in `ion`, which is how the butterfly uncovers the page.
 
 All of them depend only on the position, so they run backwards when the visitor scrolls up.
 

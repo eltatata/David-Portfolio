@@ -4,14 +4,14 @@ The map of the whole portfolio: what the pieces are, how they connect and where 
 
 ## In one paragraph
 
-One statically prerendered page: a stack of client-rendered sections with bilingual copy and GSAP motion over an ASCII canvas. There is no backend, database, CMS, authentication or user data.
+One page, statically prerendered once per language: a stack of client-rendered sections with bilingual copy and GSAP motion over an ASCII canvas. There is no backend, database, CMS, authentication or user data.
 
 ## System overview
 
 ```mermaid
 flowchart LR
   subgraph Vercel["Next.js on Vercel"]
-    Static["/ (static)"]
+    Static["/ and /es (static)"]
   end
   subgraph Browser
     Page["Page: navbar<br/>and sections"]
@@ -29,48 +29,52 @@ flowchart LR
 
 | Route | Rendering | Source |
 |---|---|---|
-| `/` | Static, prerendered at build | `src/app/page.tsx` |
+| `/` (English), `/es` (Spanish) | Static, prerendered at build | `src/app/[[...lang]]/page.tsx` |
+| `/sitemap.xml`, `/robots.txt` | Static | `src/app/sitemap.ts`, `robots.ts` |
+| Any other address | Static, with status 404 | `src/app/global-not-found.tsx` |
 
-There are no Route Handlers, Server Actions, middleware or dynamic segments.
+`[[...lang]]` is the root layout's segment, so each language is served with its own `<html lang>`. It only accepts the addresses listed in `generateStaticParams`. The 404 page needs `experimental.globalNotFound`, because no layout sits above that segment.
+
+There are no Server Actions or middleware.
 
 ## Page composition
 
-`src/app/page.tsx` renders `AsciiStage` (the canvas behind everything) and `Navbar`, then `<main id="main">` with `Hero → Experience → Projects → Contact`. The footer goes inside Contact, as its `children`.
+`page.tsx` renders the structured data, `AsciiStage` (the canvas behind everything) and `Navbar` (which opens with the skip link), then `<main id="main">` with `Hero → Experience → Projects → Contact`. The footer goes inside Contact, as its `children`.
 
-`src/app/layout.tsx` wraps the page:
+`layout.tsx`, next to it, wraps the page:
 
 ```
-<html lang="en">
-  I18nProvider           i18next; keeps <html lang> in step
+<html lang>
+  I18nProvider           the language of the address
     SmoothScroll         Lenis + ScrollTrigger; renders nothing
-    skip link → #main
     {children}
   Analytics, SpeedInsights   only on Vercel
 ```
 
-It also owns the font, the metadata (title, description, OpenGraph, Twitter), the site's address (`SITE_URL`) and the viewport colours.
+It also owns the metadata (title, description, canonical, `hreflang`, OpenGraph, Twitter) and the viewport colours. The font is in `src/app/font.ts`, which the 404 page shares.
 
 ## Server and client boundary
 
-`layout.tsx` and `page.tsx` are Server Components. Everything they render from `src/components/` is a Client Component, because it needs `useTranslation`, GSAP or browser state. Next.js still server-renders the initial HTML, always in English.
+`layout.tsx`, `page.tsx` and `global-not-found.tsx` are Server Components. Everything they render from `src/components/` is a Client Component, because it needs `useTranslation`, GSAP or browser state. Next.js still server-renders the initial HTML, in the language of the address.
 
-There are no internal routes to navigate to, so links are plain `<a>`: anchors, other sites and the CV download.
+Links are plain `<a>`: anchors, other sites, the CV download and the other language, which the switcher changes without a navigation (`CONTENT_I18N.md`).
 
 ## Folder map
 
 | Path | Contents | Documented in |
 |---|---|---|
-| `src/app/` | Layout, page, `globals.css`, icons, social preview image | This file, `DESIGN.md` |
+| `src/app/` | Layout, page, 404, sitemap, robots, font, `globals.css`, icons, share images | This file, `DESIGN.md` |
 | `src/components/sections/` | `hero`, `experience`, `projects`, `contact`, `footer` | `SECTIONS.md` |
-| `src/components/navbar/` | `navbar`, `mobile-menu`, `language-switcher` | `FRONTEND.md` |
+| `src/components/navbar/` | `navbar`, `mobile-menu`, `language-switcher`, `motion-toggle`, `icon-button` | `SECTIONS.md` |
 | `src/components/providers/` | i18n, smooth scroll | `FRONTEND.md` |
 | `src/components/craft/` | `JourneySection`, `JourneyTitle`, `TechList`, `Marquee`, `Magnetic` | `FRONTEND.md` |
 | `src/components/ascii/` | `AsciiStage`, the canvas; `Still`, a scene as a picture | `ASCII_ENGINE.md` |
 | `src/hooks/` | `use-journey` (pinned sections) | `FRONTEND.md` |
-| `src/lib/info/` | Roles, projects, technologies and profile links | `CONTENT_I18N.md` |
-| `src/lib/translations/` | i18next setup and all EN/ES copy | `CONTENT_I18N.md` |
+| `src/lib/info/` | Roles, projects, technologies, name, site address and profile links | `CONTENT_I18N.md` |
+| `src/lib/translations/` | i18next setup, the address of each language and all EN/ES copy | `CONTENT_I18N.md` |
 | `src/lib/motion/` | GSAP registration, `EASE`, `MOTION_OK`; the state and text of the journey | `FRONTEND.md` |
 | `src/lib/ascii/` | The score, the drawing engine and the scenes | `ASCII_ENGINE.md` |
+| `src/lib/structured-data.ts` | The JSON-LD that describes the page and its author | `CONTENT_I18N.md` |
 | `src/lib/sections.ts` | Order and anchors of the sections | `SECTIONS.md` |
 | `src/lib/math.ts` | `clamp`, `lerp`, `ramp` and the other pure helpers that text and canvas share | The file |
 | `src/lib/interfaces.ts`, `utils.ts` | `Experience`, `Project`, `Tech` types; `cn()`, `twoDigits()` | `CONTENT_I18N.md`, `FRONTEND.md` |

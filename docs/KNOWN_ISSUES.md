@@ -2,16 +2,4 @@
 
 Gaps between what the portfolio should do and what it does. Checked against the code and a local production build on 2026-12-25. Delete an entry when you fix it, and correct any document that mentions it.
 
-## Affects visitors
-
-### Language is not detected or remembered
-
-A visitor with a Spanish browser gets English, and choosing Spanish lasts until the next reload. Nothing reads the browser's language or stores the choice.
-
-- **Where:** `src/lib/translations/i18n.ts`.
-- **Direction:** the server HTML is English, so the first client render must be too. In an effect of `I18nProvider`, read the saved choice or `navigator.language` and call `changeLanguage`. It needs no package.
-
-## Minor
-
-- **Some labels are English only;** they are listed in `CONTENT_I18N.md`.
-- **Next.js and React Hooks lint rules don't run.** See `DEPENDENCIES.md`.
+None at the moment.

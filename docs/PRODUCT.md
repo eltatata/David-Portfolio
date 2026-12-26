@@ -29,7 +29,7 @@ The page is itself a piece of work: a journey travelled by scroll over an ASCII 
 - Single-page site, reached from LinkedIn, GitHub, a CV link, or a recruiter's search.
 - Read on desktop by hiring managers, very often on mobile by recruiters between calls.
 - Visitors arrive with a specific question ("does he know Azure?", "has he shipped GenAI to production?") rather than a desire to browse.
-- Both Spanish and English speakers arrive; the page starts in English and can be switched (detection is a known gap, see `docs/KNOWN_ISSUES.md`).
+- Both Spanish and English speakers arrive; each language has its own address, `/` and `/es`, and the page can be switched between them.
 
 ## Capabilities and Constraints
 

@@ -32,7 +32,7 @@ Use **bun** for everything: `bun add`, `bun remove`, `bun install`.
 
 | Package | Role |
 |---|---|
-| `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react`, `globals` | Lint rules in `eslint.config.mts` |
+| `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `@next/eslint-plugin-next`, `globals` | Lint rules in `eslint.config.mts` |
 | `jiti` | Lets ESLint load that TypeScript config; no direct import |
 | `prettier`, `eslint-plugin-prettier`, `eslint-config-prettier` | Formatting as a lint rule. The last one is required by the plugin; no direct import |
 | `@types/node`, `@types/react`, `@types/react-dom` | Types |
@@ -46,9 +46,6 @@ Use **bun** for everything: `bun add`, `bun remove`, `bun install`.
 - **`react-icons` drops brand icons in minor versions.** 5.7 removed `SiOpenai`; the page uses `BsOpenai`, which has the same drawing. The build fails on a missing icon, but a redrawn one goes unnoticed.
 - **Next.js can write an `AGENTS.md` during `next dev`.** `agentRules` and `experimental.agentUpgrade` are off in `next.config.ts` to prevent it.
 - **Known vulnerabilities:** run `bun audit`. In December 2026 it reports none.
-
-## Lint rules for Next.js
-
-Neither the Next.js nor the React Hooks lint rules are installed, so `bun lint` doesn't check them. Both sets were run once from outside the project on 2026-12-25 and nothing was left to fix. To enable them, add `@next/eslint-plugin-next` and `eslint-plugin-react-hooks` to `eslint.config.mts`.
-
-The React version is written in that file because `detect` makes `eslint-plugin-react` 7.37.5 crash with ESLint 10. Change it with each major of React.
+- **`@next/eslint-plugin-next` has the version of `next`.** Upgrade them together.
+- **`experimental.globalNotFound`** is what serves the 404 page. Check it when upgrading Next.js: experimental options can change in any version.
+- **The React version is written in `eslint.config.mts`** because `detect` makes `eslint-plugin-react` 7.37.5 crash with ESLint 10. Change it with each major of React.

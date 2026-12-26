@@ -8,7 +8,7 @@ Single-page portfolio built with Next.js 16 + React 19 on Bun. A journey travell
 
 - **ASCII engine** — every scene is drawn in characters by a Web Worker on an `OffscreenCanvas`, with no graphics library.
 - **Motion system** — GSAP + ScrollTrigger with Lenis: pinned sections whose text and canvas follow the same reversible timeline. With `prefers-reduced-motion` the page flows and each scene is a still picture.
-- **EN/ES i18n** — i18next with a language switcher. All copy ships in both languages.
+- **EN/ES i18n** — one static page per language, `/` and `/es`, with a switcher that keeps your place. All copy ships in both languages.
 - Vercel Analytics + Speed Insights.
 
 ## Stack
@@ -46,10 +46,10 @@ Open http://localhost:3000.
 
 ```
 src/
-  app/                 layout, page, globals.css
+  app/                 layout, page, 404, sitemap, robots, globals.css
   components/
     sections/          hero, experience, projects, contact, footer
-    navbar/            navbar, mobile menu, language switcher
+    navbar/            navbar, mobile menu, language switcher, pause button
     craft/             reusable composition and motion pieces
     ascii/             the canvas and its still pictures
     providers/         i18n, smooth scroll

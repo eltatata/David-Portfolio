@@ -27,7 +27,7 @@ There are no automated tests and no CI. Before calling a code change done:
 
 1. `bun lint` and `bun run build` pass.
 2. For interface changes, look at the page in:
-   - English and Spanish
+   - English (`/`) and Spanish (`/es`), and changing between them halfway down
    - 1920×1080, 1440×900, 1366×768, 390×844 and 360×800, scrolling down and back up
    - reduced motion, emulated in the browser's rendering tools
    - keyboard only
@@ -45,7 +45,7 @@ Commits follow the `type: description` form, for example `fix: …`, `feat: …`
 
 ## Deployment
 
-The site runs on Vercel at `https://david-portfolio-steel.vercel.app`, the address set as `SITE_URL` in `src/app/layout.tsx`. The repository has no `vercel.json` or workflow files, so build settings live in the Vercel dashboard. If the domain changes, update `SITE_URL`.
+The site runs on Vercel at `https://david-portfolio-steel.vercel.app`, the address set as `SITE_URL` in `src/lib/info/profile.ts`. The repository has no `vercel.json` or workflow files, so build settings live in the Vercel dashboard. If the domain changes, update `SITE_URL`: the canonical addresses, the sitemap and the share images come from it.
 
 ## Troubleshooting
 

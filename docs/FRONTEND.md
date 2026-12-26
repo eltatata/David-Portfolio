@@ -6,7 +6,7 @@ The shared machinery behind the page: providers, styling, motion and reusable co
 
 | Component | File in `src/components/providers/` | Role |
 |---|---|---|
-| `I18nProvider` | `i18n-provider.tsx` | Runs the i18next setup and keeps `<html lang>` in step with the language |
+| `I18nProvider` | `i18n-provider.tsx` | Provides the i18next instance of the address's language. Keeps `<html lang>` and the title in step when the switcher changes it |
 | `SmoothScroll` | `smooth-scroll.tsx` | Starts Lenis and refreshes ScrollTrigger |
 
 `SmoothScroll` does four things:
@@ -67,7 +67,7 @@ useGSAP(
 
 ### Pinned sections
 
-`useJourney(section, root, score)` in `src/hooks/use-journey.ts` ties a section to the scroll. `score` receives the position in screens and returns what the text does; `title`, `frame` and `progress` are only for sections that have them. The section itself is a `JourneySection`, which takes its height from the score. Mark the parts of the stage with attributes:
+`useJourney(section, root, score)` in `src/hooks/use-journey.ts` ties a section to the scroll. `score` receives the position in screens and returns what the text does; `titleOpacity`, `frameOpacity` and `progress` are only for sections that have them. The section itself is a `JourneySection`, which takes its height from the score. Mark the parts of the stage with attributes:
 
 | Attribute | Meaning |
 |---|---|
@@ -83,7 +83,11 @@ useGSAP(
 
 `data-curtain`, in the hero, and `data-still`, set by `Still`, belong to the canvas; see `ASCII_ENGINE.md`.
 
-`voyage` in `src/lib/motion/voyage.ts` holds the position inside every section and the areas that need calm. The sections write it, and once per frame the canvas reads it and asks `whereabouts()` which section is on stage.
+`voyage` in `src/lib/motion/voyage.ts` holds the position inside every section, the areas that need calm and whether motion is paused. The sections write it, and once per frame the canvas reads it and asks `whereabouts()` which section is on stage.
+
+### Pausing
+
+The marquee and the canvas move on their own, so the navbar has a button that stops them (WCAG 2.2.2). It sets `voyage.paused`; whatever moves without the visitor asking must stop while it is true. What the scroll moves keeps working. The button is hidden under reduced motion, where nothing moves by itself.
 
 ## Craft primitives
 
@@ -97,12 +101,13 @@ In `src/components/craft/`. Check here before writing a new animation.
 | `Marquee` | Endless band that reacts to scroll speed | – |
 | `Magnetic` | Pointer attraction on buttons; mouse only | – |
 
-`Marquee` is `aria-hidden`, so never put unique information or focusable elements in it.
+`Marquee` is `aria-hidden`, so never put unique information or focusable elements in it. The server sends its content once; the copies that make it endless are added in the browser, only if it is going to move.
 
 ## Accessibility already in place
 
 Keep these working when you change the UI:
 
 - Skip link to `#main`, visible on focus. Like every anchor, it takes the keyboard focus with it.
+- A button that pauses everything that moves by itself.
 - A `:focus-visible` outline drawn from `--ring`.
 - A CSS reset neutralises CSS animations and transitions under reduced motion. It does not affect JavaScript animations.
